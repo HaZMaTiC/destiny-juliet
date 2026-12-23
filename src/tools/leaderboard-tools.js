@@ -1,5 +1,5 @@
 import { z } from '../mcp/zshim.js';
-import { readFile } from 'fs/promises';
+import { readFile, access } from 'fs/promises';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { getEliteTierForPlayer } from './elite-tier.js';
@@ -8,6 +8,28 @@ let leaderboardDataCache = null;
 let cacheLoadTime = 0;
 const CACHE_TTL = 60000; // 1 minute
 /**
+ * The leaderboard data files are not part of the public repo. Look for them in
+ * $JULIET_LEADERBOARD_DIR, then $JULIET_HOME/leaderboard-data, then <project>/leaderboard-data.
+ */
+async function findDataDir() {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const candidates = [
+        process.env.JULIET_LEADERBOARD_DIR,
+        process.env.JULIET_HOME && join(process.env.JULIET_HOME, 'leaderboard-data'),
+        join(here, '..', '..', 'leaderboard-data'),
+    ].filter(Boolean);
+    for (const dir of candidates) {
+        for (const f of ['leaderboards-enriched.json', 'leaderboards.json']) {
+            try {
+                await access(join(dir, f));
+                return dir;
+            }
+            catch { /* try the next one */ }
+        }
+    }
+    throw new Error('Leaderboard data is not installed. Put leaderboards-enriched.json (or leaderboards.json) in a leaderboard-data folder under JULIET_HOME, or set JULIET_LEADERBOARD_DIR. Live leaderboards are available through raidhub_public_leaderboard when RaidHub is configured.');
+}
+/**
  * Load enriched leaderboard data from file
  */
 async function loadLeaderboardData() {
@@ -15,29 +37,20 @@ async function loadLeaderboardData() {
     if (leaderboardDataCache && now - cacheLoadTime < CACHE_TTL) {
         return leaderboardDataCache;
     }
-    // Resolve path relative to this file
-    const __dirname = dirname(fileURLToPath(import.meta.url));
-    const dataPath = join(__dirname, '..', '..', 'leaderboard-data', 'leaderboards-enriched.json');
+    const dir = await findDataDir();
+    const read = async (name) => JSON.parse(await readFile(join(dir, name), 'utf-8'));
     try {
-        const data = await readFile(dataPath, 'utf-8');
-        leaderboardDataCache = JSON.parse(data);
-        cacheLoadTime = now;
-        if (!leaderboardDataCache) {
-            throw new Error('Leaderboard data cache is not loaded');
-        }
-        return leaderboardDataCache;
+        leaderboardDataCache = await read('leaderboards-enriched.json');
     }
     catch {
         // Fall back to non-enriched data
-        const fallbackPath = join(__dirname, '..', '..', 'leaderboard-data', 'leaderboards.json');
-        const data = await readFile(fallbackPath, 'utf-8');
-        leaderboardDataCache = JSON.parse(data);
-        cacheLoadTime = now;
-        if (!leaderboardDataCache) {
-            throw new Error('Leaderboard data cache is not loaded');
-        }
-        return leaderboardDataCache;
+        leaderboardDataCache = await read('leaderboards.json');
     }
+    cacheLoadTime = now;
+    if (!leaderboardDataCache) {
+        throw new Error('Leaderboard data cache is not loaded');
+    }
+    return leaderboardDataCache;
 }
 /**
  * Find a leaderboard by activity name or slug
