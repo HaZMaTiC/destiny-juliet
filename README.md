@@ -27,6 +27,7 @@ Releases are tagged (`v0.1.0` and so on). Use `git checkout <tag>` to stay on a 
 ## Layout
 
 - `src/mcp`: protocol loop and argument validator. `src/tools`: tool groups. `src/lib`: shared helpers. `src/schemas`: frozen tool and prompt schemas (`tools.json`, `prompts.json`) and extension tool schemas (`extensions.json`).
+- `docs/`: a simple page (`docs/index.html`, open it in a browser) with the install guide and a tool reference. Rebuild it with `node docs/build.mjs` after changing tool schemas; a test checks it is current.
 - `contract/`: the tool contract captured from the server JULIET replaced, kept as a record and used by the tests.
 - `leaderboard-data/`: public leaderboard data.
 - `test/`: tests on Node's own runner.
