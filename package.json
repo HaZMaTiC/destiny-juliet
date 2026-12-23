@@ -1,0 +1,13 @@
+{
+  "name": "juliet",
+  "version": "0.1.0",
+  "description": "J.U.L.I.E.T. (Joint Universal Lore, Intelligence, and Encryption Terminal): a zero-dependency local MCP server for Destiny 2.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18.0.0" },
+  "bin": { "juliet": "src/index.js" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  }
+}

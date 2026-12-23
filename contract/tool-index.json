@@ -1,0 +1,471 @@
+[
+ {
+  "name": "search_player",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "find_players",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "get_profile",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 2,
+  "required": 2
+ },
+ {
+  "name": "get_character",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 3,
+  "required": 3
+ },
+ {
+  "name": "get_activity_history",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 5,
+  "required": 3
+ },
+ {
+  "name": "get_activity_stats",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 8,
+  "required": 3
+ },
+ {
+  "name": "get_pgcr",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "get_manifest",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "get_item_definition",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 2,
+  "required": 1
+ },
+ {
+  "name": "get_historical_stats",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 3,
+  "required": 2
+ },
+ {
+  "name": "search_items",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 2,
+  "required": 1
+ },
+ {
+  "name": "get_item_image",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 2,
+  "required": 1
+ },
+ {
+  "name": "get_item_details",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "get_plug_set",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "get_activity_definition",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "search_clan_members",
+  "file": "destiny-tools.ts",
+  "kind": "read",
+  "params": 3,
+  "required": 0
+ },
+ {
+  "name": "auth_status",
+  "file": "auth-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "get_my_account",
+  "file": "auth-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "get_weapons",
+  "file": "inventory-tools.ts",
+  "kind": "read",
+  "params": 7,
+  "required": 0
+ },
+ {
+  "name": "get_weapon",
+  "file": "inventory-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "export_weapons",
+  "file": "inventory-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 0
+ },
+ {
+  "name": "inventory_fingerprint",
+  "file": "inventory-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "set_perks",
+  "file": "perk-tools.ts",
+  "kind": "WRITE",
+  "params": 2,
+  "required": 1
+ },
+ {
+  "name": "get_loadouts",
+  "file": "loadout-tools.ts",
+  "kind": "read",
+  "params": 3,
+  "required": 0
+ },
+ {
+  "name": "equip_loadout",
+  "file": "loadout-tools.ts",
+  "kind": "WRITE",
+  "params": 2,
+  "required": 2
+ },
+ {
+  "name": "snapshot_loadout",
+  "file": "loadout-tools.ts",
+  "kind": "WRITE",
+  "params": 5,
+  "required": 2
+ },
+ {
+  "name": "rename_loadout",
+  "file": "loadout-tools.ts",
+  "kind": "WRITE",
+  "params": 5,
+  "required": 2
+ },
+ {
+  "name": "clear_loadout",
+  "file": "loadout-tools.ts",
+  "kind": "WRITE",
+  "params": 2,
+  "required": 2
+ },
+ {
+  "name": "equip_items",
+  "file": "item-tools.ts",
+  "kind": "WRITE",
+  "params": 3,
+  "required": 2
+ },
+ {
+  "name": "transfer_items",
+  "file": "item-tools.ts",
+  "kind": "WRITE",
+  "params": 3,
+  "required": 2
+ },
+ {
+  "name": "set_lock",
+  "file": "item-tools.ts",
+  "kind": "WRITE",
+  "params": 3,
+  "required": 2
+ },
+ {
+  "name": "pull_from_postmaster",
+  "file": "item-tools.ts",
+  "kind": "WRITE",
+  "params": 3,
+  "required": 1
+ },
+ {
+  "name": "get_armor",
+  "file": "armor-tools.ts",
+  "kind": "read",
+  "params": 11,
+  "required": 0
+ },
+ {
+  "name": "export_armor",
+  "file": "armor-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 0
+ },
+ {
+  "name": "get_item",
+  "file": "armor-tools.ts",
+  "kind": "read",
+  "params": 3,
+  "required": 1
+ },
+ {
+  "name": "get_equipped",
+  "file": "armor-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "set_sockets",
+  "file": "socket-tools.ts",
+  "kind": "WRITE",
+  "params": 3,
+  "required": 1
+ },
+ {
+  "name": "get_armor_sets",
+  "file": "armorset-tools.ts",
+  "kind": "read",
+  "params": 3,
+  "required": 0
+ },
+ {
+  "name": "get_currencies",
+  "file": "account-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 0
+ },
+ {
+  "name": "get_crafted",
+  "file": "account-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 0
+ },
+ {
+  "name": "get_artifact",
+  "file": "account-tools.ts",
+  "kind": "read",
+  "params": 2,
+  "required": 1
+ },
+ {
+  "name": "get_collectibles",
+  "file": "account-tools.ts",
+  "kind": "read",
+  "params": 4,
+  "required": 0
+ },
+ {
+  "name": "get_vendors",
+  "file": "account-tools.ts",
+  "kind": "read",
+  "params": 6,
+  "required": 1
+ },
+ {
+  "name": "get_weapon_history",
+  "file": "account-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "check_wishlist",
+  "file": "wishlist-tools.ts",
+  "kind": "read",
+  "params": 6,
+  "required": 0
+ },
+ {
+  "name": "get_subclass_options",
+  "file": "subclass-tools.ts",
+  "kind": "read",
+  "params": 4,
+  "required": 2
+ },
+ {
+  "name": "export_subclass_options",
+  "file": "subclass-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "get_mods",
+  "file": "mod-tools.ts",
+  "kind": "read",
+  "params": 3,
+  "required": 0
+ },
+ {
+  "name": "export_mods",
+  "file": "mod-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "get_champion_weapons",
+  "file": "champion-tools.ts",
+  "kind": "read",
+  "params": 5,
+  "required": 0
+ },
+ {
+  "name": "export_champion_weapons",
+  "file": "champion-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "get_weapon_reference",
+  "file": "weaponref-tools.ts",
+  "kind": "read",
+  "params": 8,
+  "required": 0
+ },
+ {
+  "name": "export_weapon_reference",
+  "file": "weaponref-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "list_artifacts",
+  "file": "artifact-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "get_dim",
+  "file": "dim-tools.ts",
+  "kind": "read",
+  "params": 6,
+  "required": 0
+ },
+ {
+  "name": "set_dim",
+  "file": "dim-tools.ts",
+  "kind": "WRITE",
+  "params": 2,
+  "required": 1
+ },
+ {
+  "name": "get_clarity",
+  "file": "clarity-tools.ts",
+  "kind": "read",
+  "params": 5,
+  "required": 1
+ },
+ {
+  "name": "get_news",
+  "file": "news-tools.ts",
+  "kind": "read",
+  "params": 4,
+  "required": 0
+ },
+ {
+  "name": "list_leaderboards",
+  "file": "leaderboard-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "get_leaderboard",
+  "file": "leaderboard-tools.ts",
+  "kind": "read",
+  "params": 2,
+  "required": 1
+ },
+ {
+  "name": "search_leaderboard_player",
+  "file": "leaderboard-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "filter_leaderboard_entries",
+  "file": "leaderboard-tools.ts",
+  "kind": "read",
+  "params": 4,
+  "required": 0
+ },
+ {
+  "name": "get_worlds_first",
+  "file": "leaderboard-tools.ts",
+  "kind": "read",
+  "params": 1,
+  "required": 1
+ },
+ {
+  "name": "get_leaderboard_pgcr",
+  "file": "leaderboard-tools.ts",
+  "kind": "read",
+  "params": 2,
+  "required": 2
+ },
+ {
+  "name": "compare_leaderboard_players",
+  "file": "leaderboard-tools.ts",
+  "kind": "read",
+  "params": 2,
+  "required": 2
+ },
+ {
+  "name": "get_leaderboard_stats",
+  "file": "leaderboard-tools.ts",
+  "kind": "read",
+  "params": 0,
+  "required": 0
+ },
+ {
+  "name": "raidhub_public_leaderboard",
+  "file": "raidhub-tools.ts",
+  "kind": "read",
+  "params": 8,
+  "required": 1
+ }
+]

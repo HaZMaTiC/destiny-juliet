@@ -1,0 +1,188 @@
+{
+  "get_triumphs": {
+    "description": "Triumphs (records): triumph score, and each triumph with its path in the triumph tree, description, points, and objective progress. Filter by text, status (incomplete by default, complete, or all), or section (e.g. a tree name). Read-only. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Part of the triumph name or description"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "incomplete",
+            "complete",
+            "all"
+          ],
+          "description": "Default incomplete"
+        },
+        "section": {
+          "type": "string",
+          "description": "Part of the tree path, e.g. a seal or category name"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Default 25"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    }
+  },
+  "get_checklists": {
+    "description": "Checklist progress (lost sectors, region chests, Ghost scans, Latent memories, and similar): found over total per checklist, merged across characters. Pass a name to list the missing entries of matching checklists. Read-only. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Part of the checklist name"
+        },
+        "missingOnly": {
+          "type": "boolean",
+          "description": "Only list checklists with missing entries, with those entries"
+        }
+      }
+    }
+  },
+  "get_milestones": {
+    "description": "Active milestones and quests for one character, with objective progress and end dates. Filter by name. Read-only. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "character": {
+          "type": "string",
+          "enum": [
+            "hunter",
+            "titan",
+            "warlock"
+          ],
+          "description": "Default hunter"
+        },
+        "name": {
+          "type": "string",
+          "description": "Part of the milestone name"
+        }
+      }
+    }
+  },
+  "optimize_armor": {
+    "description": "Armor set optimizer (D2ArmorPicker-style): finds one piece per slot from the user's vault and characters that meets stat targets, using live stats. Options: minimum stat targets, an adjustment for fragments or other bonuses, exotic handling (any, none, or an exotic's name), stat priority for ranking, assuming Balanced Tuning, and location filter. Tuning and mod changes are not modeled beyond Balanced Tuning. Read-only. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "character": {
+          "type": "string",
+          "enum": [
+            "hunter",
+            "titan",
+            "warlock"
+          ]
+        },
+        "targets": {
+          "type": "object",
+          "description": "Minimum final value per stat, e.g. {\"Grenade\":100,\"Class\":100}",
+          "properties": {
+            "Weapons": {
+              "type": "number"
+            },
+            "Health": {
+              "type": "number"
+            },
+            "Class": {
+              "type": "number"
+            },
+            "Grenade": {
+              "type": "number"
+            },
+            "Super": {
+              "type": "number"
+            },
+            "Melee": {
+              "type": "number"
+            }
+          }
+        },
+        "adjust": {
+          "type": "object",
+          "description": "Flat bonus or penalty per stat from fragments, e.g. {\"Melee\":-10}. Counted toward targets and tiers.",
+          "properties": {
+            "Weapons": {
+              "type": "number"
+            },
+            "Health": {
+              "type": "number"
+            },
+            "Class": {
+              "type": "number"
+            },
+            "Grenade": {
+              "type": "number"
+            },
+            "Super": {
+              "type": "number"
+            },
+            "Melee": {
+              "type": "number"
+            }
+          }
+        },
+        "exotic": {
+          "type": "string",
+          "description": "any (default, at most one Exotic), none, or part of an Exotic's name to require it"
+        },
+        "priority": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Weapons",
+              "Health",
+              "Class",
+              "Grenade",
+              "Super",
+              "Melee"
+            ]
+          },
+          "description": "Stats to rank first by tier"
+        },
+        "balancedTuning": {
+          "type": "boolean",
+          "description": "Assume Balanced Tuning on masterworked pieces"
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "vault",
+              "hunter",
+              "titan",
+              "warlock"
+            ]
+          },
+          "description": "Only use pieces held here. Default all."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Default 5"
+        }
+      },
+      "required": [
+        "character"
+      ]
+    }
+  }
+}

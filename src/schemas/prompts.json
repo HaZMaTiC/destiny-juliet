@@ -1,0 +1,177 @@
+{
+ "prompts": [
+  {
+   "arguments": [
+    {
+     "name": "weaponName",
+     "required": false
+    }
+   ],
+   "description": "How to find what perks can roll on a weapon",
+   "name": "weapon_perk_lookup"
+  },
+  {
+   "arguments": [
+    {
+     "name": "activityName",
+     "required": false
+    },
+    {
+     "name": "bungieName",
+     "required": false
+    }
+   ],
+   "description": "How to count activity completions for a player",
+   "name": "activity_count_lookup"
+  },
+  {
+   "arguments": [
+    {
+     "name": "bungieName",
+     "required": false
+    }
+   ],
+   "description": "How to look up a Destiny 2 player",
+   "name": "player_lookup"
+  },
+  {
+   "arguments": [
+    {
+     "name": "weaponName",
+     "required": false
+    }
+   ],
+   "description": "How to get an image/icon for a weapon",
+   "name": "weapon_image_lookup"
+  },
+  {
+   "arguments": [],
+   "description": "Understanding Destiny 2 hash identifiers and how to resolve them to names",
+   "name": "destiny_hash_system"
+  },
+  {
+   "arguments": [],
+   "description": "Helper for Pantheon activity names and hashes",
+   "name": "pantheon_helper"
+  }
+ ],
+ "sample": {
+  "activity_count_lookup": {
+   "arguments": {
+    "activityName": "TEST",
+    "bungieName": "TEST"
+   },
+   "response": {
+    "id": 4,
+    "jsonrpc": "2.0",
+    "result": {
+     "messages": [
+      {
+       "content": {
+        "text": "To count how many times TEST has run TEST:\n\n1. Use search_player with their Bungie Name (format: \"Name#1234\") to get membershipType and membershipId\n2. Use get_profile to get their character IDs\n3. Use get_activity_history for each character with:\n   - mode: 4 for Raids, 82 for Dungeons, 46 for Nightfalls, 0 for all\n   - count: 250 (max per request)\n   - Paginate through results until you reach the desired start date\n4. Match activities by looking up directorActivityHash with get_item_definition\n5. Count completions (where values.completed.basic.value === 1)\n6. Deduplicate across characters using instanceId",
+        "type": "text"
+       },
+       "role": "user"
+      }
+     ]
+    }
+   }
+  },
+  "destiny_hash_system": {
+   "arguments": {},
+   "response": {
+    "id": 7,
+    "jsonrpc": "2.0",
+    "result": {
+     "messages": [
+      {
+       "content": {
+        "text": "# Destiny 2 Hash System\n\nThe Bungie API uses numeric hash identifiers for all game entities. Most tools in this MCP automatically resolve hashes to human-readable names.\n\n## Hash Types and Resolution Tools\n\n| Hash Type | Found In | Resolution Tool |\n|-----------|----------|-----------------|\n| Item Hash | Equipment, rewards, perks | get_item_definition or search_items |\n| Activity Hash | Activity history, PGCR | get_activity_definition |\n| Plug Set Hash | Item socket definitions | get_plug_set |\n\n## Tools That Auto-Resolve Names\n\nThese tools automatically look up names from hashes:\n- **get_activity_history**: Resolves activity names from directorActivityHash\n- **get_pgcr**: Resolves activity name from referenceId\n- **get_item_details**: Resolves item name and all perk names in sockets\n- **get_plug_set**: Resolves all perk names in the plug set\n- **get_activity_definition**: Returns formatted activity details with name\n\n## Manual Hash Resolution\n\nIf you encounter a raw hash, use:\n- **Items/Perks**: get_item_definition with itemHash\n- **Activities**: get_activity_definition with activityHash\n- **Perk sets**: get_plug_set with plugSetHash\n\n## Common Activity Mode Types\n\n- 0: None/All\n- 4: Raid\n- 5: AllPvP\n- 6: Patrol\n- 7: AllPvE\n- 16: Nightfall\n- 18: AllStrikes\n- 46: Scored Nightfall\n- 82: Dungeon\n- 84: Trials of Osiris",
+        "type": "text"
+       },
+       "role": "user"
+      }
+     ]
+    }
+   }
+  },
+  "pantheon_helper": {
+   "arguments": {},
+   "response": {
+    "id": 8,
+    "jsonrpc": "2.0",
+    "result": {
+     "messages": [
+      {
+       "content": {
+        "text": "# Pantheon Helper\n\nUse this helper when users ask about Pantheon activities.\n\n## Current Active Pantheon Rotation\n\n- Pantheon: Insurrection Prime Revolutionary: Customize (hash: 747671496)\n- Pantheon: Morgeth Surpassing: Customize (hash: 2530656885)\n- Pantheon: Calus Resplendent: Customize (hash: 1516551982)\n\n## Guidance\n\n- Prefer these three hashes first for current Pantheon questions.\n- If users ask for verification, resolve with get_activity_definition using the hash.\n- If users ask for completions, use get_activity_stats and filter by activityHash.\n- If users ask for run-level details, use get_activity_history and then get_pgcr.\n\n## Notes\n\n- Pantheon has multiple legacy/reprise entries in DestinyActivityDefinition.\n- The three hashes above are the active set to prioritize in responses.",
+        "type": "text"
+       },
+       "role": "user"
+      }
+     ]
+    }
+   }
+  },
+  "player_lookup": {
+   "arguments": {
+    "bungieName": "TEST"
+   },
+   "response": {
+    "id": 5,
+    "jsonrpc": "2.0",
+    "result": {
+     "messages": [
+      {
+       "content": {
+        "text": "To look up TEST:\n\n1. Use search_player with Bungie Name (format: \"DisplayName#1234\")\n2. This returns membershipType (platform) and membershipId\n3. Use get_profile with those to see characters, power levels, and play time\n4. Use get_character for detailed stats on a specific character\n\nCommon membershipType values:\n- 1: Xbox\n- 2: PlayStation  \n- 3: Steam\n- 6: Epic Games",
+        "type": "text"
+       },
+       "role": "user"
+      }
+     ]
+    }
+   }
+  },
+  "weapon_image_lookup": {
+   "arguments": {
+    "weaponName": "TEST"
+   },
+   "response": {
+    "id": 6,
+    "jsonrpc": "2.0",
+    "result": {
+     "messages": [
+      {
+       "content": {
+        "text": "To get an image for TEST:\n\n1. Use search_items with the weapon name to find its hash\n2. Use get_item_image with that hash to get the actual image\n\nThe image returned will be the weapon's screenshot if available, otherwise the icon.",
+        "type": "text"
+       },
+       "role": "user"
+      }
+     ]
+    }
+   }
+  },
+  "weapon_perk_lookup": {
+   "arguments": {
+    "weaponName": "TEST"
+   },
+   "response": {
+    "id": 3,
+    "jsonrpc": "2.0",
+    "result": {
+     "messages": [
+      {
+       "content": {
+        "text": "To find perks for TEST:\n\n1. Find the weapon's hash on light.gg or d2gunsmith.com (the number in the URL)\n2. Use get_item_details with that hash to see all possible perks with names\n\nNote: The Bungie Armory Search API is deprecated, so you cannot search by name directly.\n\nCommon weapon hashes:\n- Fatebringer: 2171478765\n- The Navigator: 1536541570  \n- Conditional Finality: 1716319596\n- Cloudstrike: 1193238894",
+        "type": "text"
+       },
+       "role": "user"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

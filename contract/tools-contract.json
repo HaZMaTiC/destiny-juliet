@@ -1,0 +1,2127 @@
+{
+ "initialize": {
+  "capabilities": {
+   "completions": {},
+   "prompts": {
+    "listChanged": true
+   },
+   "tools": {
+    "listChanged": true
+   }
+  },
+  "protocolVersion": "2024-11-05",
+  "serverInfo": {
+   "name": "destiny-zen",
+   "version": "1.2.5"
+  }
+ },
+ "tools": [
+  {
+   "description": "EXACT MATCH ONLY: Search for a Destiny 2 player when you have their complete Bungie Name with code (e.g., \"Guardian#1234\"). If you only have a partial name or don't know the #code, use find_players instead which does fuzzy matching.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "bungieName": {
+      "description": "Complete Bungie Name in format \"DisplayName#Code\" (e.g., \"Datto#6446\", \"ATP#6173\"). IMPORTANT: You must have the exact 4-digit code. If you don't know the code, use find_players tool instead for fuzzy search.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "bungieName"
+    ],
+    "type": "object"
+   },
+   "name": "search_player"
+  },
+  {
+   "description": "Fuzzy search for Destiny 2 players by partial name. Returns multiple matches sorted by confidence (0-100+), with cross-save primary account detection. Confidence weighs: recency (25%), playtime (25%), lifetime triumphs (15%), active triumphs (15%), clan (10%), plus bonuses for day-one raid clears and elite clan status. Identifies which platform is the cross-save primary for activity lookups.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "namePrefix": {
+      "description": "ANY part of player name to search for - just type what you know (e.g., \"Datto\" finds \"Datto#6446\", \"ATP\" finds \"ATP#6173\", \"bog\" finds \"Bog on my dog#7426\"). Does NOT require the #code. Case-insensitive fuzzy matching.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "namePrefix"
+    ],
+    "type": "object"
+   },
+   "name": "find_players"
+  },
+  {
+   "description": "Get a Destiny 2 player profile with characters, clan, triumph score, and account info",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "membershipId": {
+      "description": "Destiny membership ID",
+      "type": "string"
+     },
+     "membershipType": {
+      "description": "Platform type (1=Xbox, 2=PS, 3=Steam, 6=Epic)",
+      "type": "number"
+     }
+    },
+    "required": [
+     "membershipType",
+     "membershipId"
+    ],
+    "type": "object"
+   },
+   "name": "get_profile"
+  },
+  {
+   "description": "Get detailed information about a specific Destiny 2 character",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "characterId": {
+      "description": "Character ID",
+      "type": "string"
+     },
+     "membershipId": {
+      "description": "Destiny membership ID",
+      "type": "string"
+     },
+     "membershipType": {
+      "description": "Platform type",
+      "type": "number"
+     }
+    },
+    "required": [
+     "membershipType",
+     "membershipId",
+     "characterId"
+    ],
+    "type": "object"
+   },
+   "name": "get_character"
+  },
+  {
+   "description": "Get recent activity history for a character with resolved activity names and time played. Includes completion status, kills, deaths, and assists per activity.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "characterId": {
+      "description": "Character ID",
+      "type": "string"
+     },
+     "count": {
+      "description": "Number of activities to return (default: 10)",
+      "type": "number"
+     },
+     "membershipId": {
+      "description": "Destiny membership ID",
+      "type": "string"
+     },
+     "membershipType": {
+      "description": "Platform type",
+      "type": "number"
+     },
+     "mode": {
+      "description": "Activity mode (0=All, 4=Raid, 5=PvP, 82=Dungeon)",
+      "type": "number"
+     }
+    },
+    "required": [
+     "membershipType",
+     "membershipId",
+     "characterId"
+    ],
+    "type": "object"
+   },
+   "name": "get_activity_history"
+  },
+  {
+   "description": "Get aggregated activity statistics with customizable fields and pagination. Can fetch beyond 250 activities by using multiple pages. Perfect for calculating total time spent in specific activities like \"Ghosts of the Deep\".",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "activityHash": {
+      "description": "Filter to specific activity by hash (e.g., Ghosts of the Deep hash). Use search_items or get_activity_definition to find hashes.",
+      "type": "number"
+     },
+     "characterId": {
+      "description": "Character ID",
+      "type": "string"
+     },
+     "fields": {
+      "description": "Which stats to include in summary. Options: time, completions, kills, deaths, kd, efficiency. Default: all",
+      "items": {
+       "enum": [
+        "time",
+        "completions",
+        "kills",
+        "deaths",
+        "kd",
+        "efficiency"
+       ],
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "groupBy": {
+      "description": "Group results by activity name or return flat totals. Default: activity",
+      "enum": [
+       "activity",
+       "none"
+      ],
+      "type": "string"
+     },
+     "maxActivities": {
+      "description": "Maximum activities to fetch (default: 250, max: 1000). Will paginate automatically.",
+      "type": "number"
+     },
+     "membershipId": {
+      "description": "Destiny membership ID",
+      "type": "string"
+     },
+     "membershipType": {
+      "description": "Platform type (1=Xbox, 2=PS, 3=Steam, 6=Epic)",
+      "type": "number"
+     },
+     "mode": {
+      "description": "Activity mode filter (0=All, 4=Raid, 5=PvP, 82=Dungeon, 46=Nightfall)",
+      "type": "number"
+     }
+    },
+    "required": [
+     "membershipType",
+     "membershipId",
+     "characterId"
+    ],
+    "type": "object"
+   },
+   "name": "get_activity_stats"
+  },
+  {
+   "description": "Get a Post-Game Carnage Report for a specific activity with resolved names",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "activityId": {
+      "description": "Activity instance ID",
+      "type": "string"
+     }
+    },
+    "required": [
+     "activityId"
+    ],
+    "type": "object"
+   },
+   "name": "get_pgcr"
+  },
+  {
+   "description": "Get the current Destiny 2 manifest version and paths",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "get_manifest"
+  },
+  {
+   "description": "Look up an item definition from the Destiny 2 manifest. Set raw to true to get the full JSON definition (for example to inspect breakerType, perks, plug data).",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "itemHash": {
+      "description": "Item hash identifier (0-4294967295)",
+      "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "raw": {
+      "description": "Return the full raw JSON definition",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "itemHash"
+    ],
+    "type": "object"
+   },
+   "name": "get_item_definition"
+  },
+  {
+   "description": "Get historical stats for a player account",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "characterId": {
+      "description": "Character ID (optional, use 0 for account-wide)",
+      "type": "string"
+     },
+     "membershipId": {
+      "description": "Destiny membership ID",
+      "type": "string"
+     },
+     "membershipType": {
+      "description": "Platform type",
+      "type": "number"
+     }
+    },
+    "required": [
+     "membershipType",
+     "membershipId"
+    ],
+    "type": "object"
+   },
+   "name": "get_historical_stats"
+  },
+  {
+   "description": "Search for Destiny 2 items by name using the local manifest cache. Returns matching weapons, armor, mods, and other items.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "limit": {
+      "description": "Maximum results to return (default 15)",
+      "type": "number"
+     },
+     "searchTerm": {
+      "description": "Name to search for (e.g., \"Fatebringer\", \"Navigator\", \"Sunshot\")",
+      "type": "string"
+     }
+    },
+    "required": [
+     "searchTerm"
+    ],
+    "type": "object"
+   },
+   "name": "search_items"
+  },
+  {
+   "description": "Get the icon or screenshot for a Destiny 2 item. By default returns the large screenshot if available, or falls back to the small icon. Use imageType parameter to choose.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "imageType": {
+      "description": "Type of image: \"screenshot\" (large inspect image), \"icon\" (small inventory icon), or \"auto\" (screenshot if available, else icon). Default: auto",
+      "enum": [
+       "screenshot",
+       "icon",
+       "auto"
+      ],
+      "type": "string"
+     },
+     "itemHash": {
+      "description": "Item hash from search_items (0-4294967295)",
+      "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "itemHash"
+    ],
+    "type": "object"
+   },
+   "name": "get_item_image"
+  },
+  {
+   "description": "Get full details for an item including name, type, stats, and sockets/perks with resolved perk names",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "itemHash": {
+      "description": "Item hash from search_items (0-4294967295)",
+      "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "itemHash"
+    ],
+    "type": "object"
+   },
+   "name": "get_item_details"
+  },
+  {
+   "description": "Get all perks in a plug set with resolved names - use plugSetHash from item sockets",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "plugSetHash": {
+      "description": "Plug set hash from item socket definition (0-4294967295)",
+      "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "plugSetHash"
+    ],
+    "type": "object"
+   },
+   "name": "get_plug_set"
+  },
+  {
+   "description": "Get details about an activity by hash with resolved name (raids, strikes, dungeons, etc.)",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "activityHash": {
+      "description": "Activity hash from activity history (0-4294967295)",
+      "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "activityHash"
+    ],
+    "type": "object"
+   },
+   "name": "get_activity_definition"
+  },
+  {
+   "description": "Get the full roster of a Destiny 2 clan. Two methods: 1) Search by clan name/tag (may fail with special Unicode characters), or 2) RECOMMENDED: Use knownMember with any clan member's ID to reliably get the roster. Workflow: First use find_players to get a known member's ID, then use that ID with knownMember parameter. Returns member list with online status indicators. IMPORTANT: Use the player's PRIMARY/CROSS-SAVE platform (usually Steam or PlayStation), NOT secondary platforms.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "clanName": {
+      "description": "Clan name or tag to search for (e.g., \"Elysium\", \"MATH\", \"B\"). May fail with clans that have special Unicode characters. Optional if using knownMember.",
+      "type": "string"
+     },
+     "knownMember": {
+      "description": "RECOMMENDED METHOD: Provide any clan member's PRIMARY platform to get the full clan roster. More reliable than name search, especially for elite clans with special characters in names. Example: Use find_players to find \"Datto\", extract his Steam ID (4611686018467284386) with membershipType 3, then use {membershipType:3, membershipId:\"4611686018467284386\"} to get Math Class roster. If you get \"not in clan\" error, try a different platform from find_players results.",
+      "properties": {
+       "membershipId": {
+        "description": "Destiny membership ID of ANY player in the target clan from their PRIMARY platform. Get this from find_players results - look for Steam (3) or PlayStation (2) first, as these are most commonly the cross-save primary.",
+        "type": "string"
+       },
+       "membershipType": {
+        "description": "Platform type (1=Xbox, 2=PS, 3=Steam, 6=Epic). MUST use player's PRIMARY/CROSS-SAVE platform - clan membership is tied to their main platform, not secondary accounts.",
+        "type": "number"
+       }
+      },
+      "required": [
+       "membershipType",
+       "membershipId"
+      ],
+      "type": "object"
+     },
+     "maxResults": {
+      "default": 50,
+      "description": "Maximum number of members to return (default: 50, max: 100)",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "name": "search_clan_members"
+  },
+  {
+   "description": "Check whether Destiny Zen is signed in to the user's Bungie account (OAuth), and when the sign-in expires.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "auth_status"
+  },
+  {
+   "description": "Get the signed-in user's own Bungie account: Bungie Name and all Destiny memberships, marking the cross-save primary one (the membership to use for vault and inventory calls). Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "get_my_account"
+  },
+  {
+   "description": "List the signed-in user's own weapons (vault + all characters) with every rolled perk option per column (selected option in *asterisks*), frame, masterwork, mod, element, gear tier, power, lock state and stats. Filter by name, type, perk or location; paged. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "limit": {
+      "description": "Max weapons to return (default 25)",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "location": {
+      "description": "Where the weapon is (default any)",
+      "enum": [
+       "vault",
+       "hunter",
+       "titan",
+       "warlock",
+       "any"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "description": "Case-insensitive part of the weapon name, e.g. \"chroma\"",
+      "type": "string"
+     },
+     "offset": {
+      "description": "Skip this many matches (paging)",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "perk": {
+      "description": "Only weapons that rolled this perk in any column, e.g. \"Kill Clip\" (partial ok)",
+      "type": "string"
+     },
+     "refresh": {
+      "description": "Force a fresh read from Bungie (default uses a 60 s cache)",
+      "type": "boolean"
+     },
+     "type": {
+      "description": "Weapon type, e.g. \"Auto Rifle\", \"Submachine Gun\", \"Hand Cannon\" (case-insensitive, partial ok)",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_weapons"
+  },
+  {
+   "description": "Full detail for one of the user's weapons by item instance id, including socket indexes and perk hashes needed to change perks. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "itemId": {
+      "description": "Item instance id (from get_weapons, export_weapons or DIM)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "itemId"
+    ],
+    "type": "object"
+   },
+   "name": "get_weapon"
+  },
+  {
+   "description": "Write the user's full weapon inventory to a CSV and a JSON file (perk columns in socket order, all rolled options, selected marked with *), for triage scripts. Returns the file paths. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "refresh": {
+      "description": "Force a fresh read from Bungie",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "name": "export_weapons"
+  },
+  {
+   "description": "Cheap freshness check. Returns each character's last played time plus an item count and short hash of the instanced item ids in the vault, each character's inventory, and each character's equipment. Compare with a saved snapshot to see which locations changed (new, moved, or removed items). Does not detect in-place changes such as rerolls or perk swaps. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "inventory_fingerprint"
+  },
+  {
+   "description": "Change selected perks on the user's own weapons (vault or characters) to other options the weapon already rolled, e.g. switch to a PvP or PvE perk set. Accepts perk, barrel, magazine or other column option names. Free and reversible. The character must be in orbit, in a social space or offline. Use dryRun to preview without changing anything.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "changes": {
+      "items": {
+       "properties": {
+        "itemId": {
+         "description": "Weapon item instance id",
+         "type": "string"
+        },
+        "select": {
+         "description": "Names of the options to select, e.g. [\"Dynamic Sway Reduction\", \"Kill Clip\", \"Arrowhead Brake\"]",
+         "items": {
+          "type": "string"
+         },
+         "minItems": 1,
+         "type": "array"
+        }
+       },
+       "required": [
+        "itemId",
+        "select"
+       ],
+       "type": "object"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "type": "array"
+     },
+     "dryRun": {
+      "description": "Only show what would change (default false)",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "changes"
+    ],
+    "type": "object"
+   },
+   "name": "set_perks"
+  },
+  {
+   "description": "List the user's in-game (Bungie) loadouts for each character: slot, name and items. Set detail to include subclass aspects/fragments and armour mods. Requires sign-in. (DIM loadouts are stored by DIM and are not visible here.)",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "description": "Only this character",
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "detail": {
+      "description": "Include plugs (aspects, fragments, mods) per item",
+      "type": "boolean"
+     },
+     "includeEmpty": {
+      "description": "Also list empty slots (default false)",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_loadouts"
+  },
+  {
+   "description": "Equip one of the user's in-game loadouts on a character. The character must be in orbit, in a social space or offline. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "slot": {
+      "description": "Loadout slot number as shown by get_loadouts (1-based)",
+      "maximum": 20,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "character",
+     "slot"
+    ],
+    "type": "object"
+   },
+   "name": "equip_loadout"
+  },
+  {
+   "description": "Save the character's currently equipped gear (weapons, armour, subclass setup) into an in-game loadout slot, overwriting whatever the slot held. Optionally set the slot's name (one of Bungie's preset names), colour and icon (1-based index). Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Colour name or number (1-based): black, light grey, dark grey, cyan, steel blue, light blue, blue, navy, gold, brown, green, teal, lime, orange, pink, plum, lilac, indigo, red, maroon, hot pink, wine"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Icon name or number (1-based): tree, guardian, crucible, solar, void, arc, strand, spider, stasis, swords, iron banner, sword, chevrons, serpent, eye, skull, traveler, wolves, bull, hexagon, wings"
+     },
+     "name": {
+      "description": "Preset loadout name, e.g. \"Crucible\"; get the list from an error if unsure",
+      "type": "string"
+     },
+     "slot": {
+      "maximum": 20,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "character",
+     "slot"
+    ],
+    "type": "object"
+   },
+   "name": "snapshot_loadout"
+  },
+  {
+   "description": "Change an in-game loadout's name (one of Bungie's preset names), colour or icon without changing its items. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Colour name or number: black, light grey, dark grey, cyan, steel blue, light blue, blue, navy, gold, brown, green, teal, lime, orange, pink, plum, lilac, indigo, red, maroon, hot pink, wine"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Icon name or number: tree, guardian, crucible, solar, void, arc, strand, spider, stasis, swords, iron banner, sword, chevrons, serpent, eye, skull, traveler, wolves, bull, hexagon, wings"
+     },
+     "name": {
+      "type": "string"
+     },
+     "slot": {
+      "maximum": 20,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "character",
+     "slot"
+    ],
+    "type": "object"
+   },
+   "name": "rename_loadout"
+  },
+  {
+   "description": "Clear one of the user's in-game loadout slots (removes its items and name). Reports what the slot held. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "slot": {
+      "maximum": 20,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "character",
+     "slot"
+    ],
+    "type": "object"
+   },
+   "name": "clear_loadout"
+  },
+  {
+   "description": "Equip specific items (weapons, armour, subclass, ghost...) by item instance id on a character. Items in the vault or on another character are moved first (another character's equipped items can't be moved). If the character's slot is full, one unequipped item from that slot (not one of the requested items) is sent to the vault to make room. The character must be in orbit, in a social space or offline. Use dryRun to preview. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "dryRun": {
+      "description": "Only show what would happen (default false)",
+      "type": "boolean"
+     },
+     "itemIds": {
+      "description": "Item instance ids (from get_weapons, get_loadouts, DIM exports)",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "character",
+     "itemIds"
+    ],
+    "type": "object"
+   },
+   "name": "equip_items"
+  },
+  {
+   "description": "Move the user's own items (by instance id) to the vault or to a character without equipping them. Items equipped on a character can't be moved. If the destination slot on a character is full, one unrequested item from that slot goes to the vault first. Use dryRun to preview. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "dryRun": {
+      "type": "boolean"
+     },
+     "itemIds": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 25,
+      "minItems": 1,
+      "type": "array"
+     },
+     "to": {
+      "enum": [
+       "vault",
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "itemIds",
+     "to"
+    ],
+    "type": "object"
+   },
+   "name": "transfer_items"
+  },
+  {
+   "description": "Lock or unlock the user's own items by instance id (vault or characters). Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "dryRun": {
+      "type": "boolean"
+     },
+     "itemIds": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "type": "array"
+     },
+     "locked": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "itemIds",
+     "locked"
+    ],
+    "type": "object"
+   },
+   "name": "set_lock"
+  },
+  {
+   "description": "List or pull items from a character's Postmaster. With no itemIds it lists what is there (and pulls everything if pullAll is true). Uninstanced items (materials) are listed with ids like pm:... that can be passed back. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "itemIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "pullAll": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "character"
+    ],
+    "type": "object"
+   },
+   "name": "pull_from_postmaster"
+  },
+  {
+   "description": "List the user's armour (vault + characters) with live stats (Weapons, Health, Class, Grenade, Super, Melee incl. masterwork and mods), total, energy, gear tier, archetype/set/mod/tuning plugs, lock and location. Filter by class, slot, name, rarity, location or a minimum stat; sort by a stat. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "description": "Armour usable by this class",
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "limit": {
+      "description": "Default 25",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "location": {
+      "enum": [
+       "vault",
+       "hunter",
+       "titan",
+       "warlock",
+       "any"
+      ],
+      "type": "string"
+     },
+     "minStat": {
+      "properties": {
+       "stat": {
+        "enum": [
+         "Weapons",
+         "Health",
+         "Class",
+         "Grenade",
+         "Super",
+         "Melee"
+        ],
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "stat",
+       "value"
+      ],
+      "type": "object"
+     },
+     "name": {
+      "description": "Part of the item name, e.g. \"Bakris\"",
+      "type": "string"
+     },
+     "offset": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "plug": {
+      "description": "Only items with this plug (archetype, set bonus, mod, tuning), partial ok",
+      "type": "string"
+     },
+     "rarity": {
+      "enum": [
+       "Exotic",
+       "Legendary",
+       "Rare",
+       "Uncommon",
+       "Common"
+      ],
+      "type": "string"
+     },
+     "refresh": {
+      "type": "boolean"
+     },
+     "slot": {
+      "enum": [
+       "Helmet",
+       "Gauntlets",
+       "Chest",
+       "Legs",
+       "Class Item"
+      ],
+      "type": "string"
+     },
+     "sortBy": {
+      "enum": [
+       "Weapons",
+       "Health",
+       "Class",
+       "Grenade",
+       "Super",
+       "Melee",
+       "Total"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_armor"
+  },
+  {
+   "description": "Write the user's full armour inventory to CSV and JSON (stats, total, energy, tier, plugs, location) for optimiser scripts. Returns the file paths. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "refresh": {
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "name": "export_armor"
+  },
+  {
+   "description": "Full detail for any one of the user's items by instance id (armour, weapon, subclass, artifact, ghost): location, stats, energy, and every socket with its index and current plug. Set options to also list the plugs each socket can take (for set_sockets). Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "itemId": {
+      "type": "string"
+     },
+     "options": {
+      "description": "List allowed plugs per socket (can be long)",
+      "type": "boolean"
+     },
+     "socketIndex": {
+      "description": "Only show this socket",
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "itemId"
+    ],
+    "type": "object"
+   },
+   "name": "get_item"
+  },
+  {
+   "description": "Everything currently equipped on a character: weapons, armour with stats and mods, subclass (super, abilities, aspects, fragments), artifact and its active perks, plus the character's total armour stats. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "character"
+    ],
+    "type": "object"
+   },
+   "name": "get_equipped"
+  },
+  {
+   "description": "Insert plugs by name into sockets of the user's own items: armour mods (stat, tuning, utility), subclass super/class ability/jump/melee/grenade/aspects/fragments, weapon perks, and artifact perks if Bungie allows it. Free and reversible changes only (InsertSocketPlugFree). Names are matched against what each socket can take; the socket is picked automatically unless socketIndex is given (see get_item with options). Removals (\"Empty ... Socket\") run first, then plugs in the order given, so set aspects before fragments. The character must be in orbit, in a social space or offline. Use dryRun to preview. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "changes": {
+      "items": {
+       "properties": {
+        "itemId": {
+         "description": "Item instance id (armour piece, subclass, weapon, artifact)",
+         "type": "string"
+        },
+        "plugs": {
+         "description": "Plug names, e.g. [\"Winter's Shroud\", \"Whisper of Durance\", \"Health Mod\"], or {name, socketIndex}",
+         "items": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "properties": {
+             "name": {
+              "type": "string"
+             },
+             "socketIndex": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+             }
+            },
+            "required": [
+             "name",
+             "socketIndex"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "minItems": 1,
+         "type": "array"
+        }
+       },
+       "required": [
+        "itemId",
+        "plugs"
+       ],
+       "type": "object"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array"
+     },
+     "dryRun": {
+      "type": "boolean"
+     },
+     "force": {
+      "description": "Insert even if Bungie's read says the plug is already there (its read lags 1-2 min after a change)",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "changes"
+    ],
+    "type": "object"
+   },
+   "name": "set_sockets"
+  },
+  {
+   "description": "Armour set bonuses from the manifest (2-piece and 4-piece perks with their text), for any set, owned or not. Search by set name or by the name of an armour piece (e.g. \"Luminopotent\", \"Triumphal Anthem Strides\") or give a set hash. Lists the pieces in the set.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "limit": {
+      "description": "Max sets to show (default 8)",
+      "type": "number"
+     },
+     "name": {
+      "description": "Part of a set name or an armour piece name",
+      "type": "string"
+     },
+     "setHash": {
+      "description": "Equipable item set hash",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_armor_sets"
+  },
+  {
+   "description": "Currencies and materials held by the user: Glimmer, Bright Dust, Enhancement Cores, Enhancement Prisms, Ascendant Alloys/Shards and other consumables, with quantities. Filter by name. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "name": {
+      "description": "Part of the name, e.g. \"Enhancement\"",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_currencies"
+  },
+  {
+   "description": "The user's crafted weapons with their plug objectives (weapon level, level progress, kills, crafted date where Bungie exposes them). Filter by name. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_crafted"
+  },
+  {
+   "description": "The artifact equipped on a character: its perk in each slot (socket index) and, with options, the perks each slot can take. Artifact perks live in the artifact item's sockets (change them with set_sockets on the artifact id). Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "options": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "character"
+    ],
+    "type": "object"
+   },
+   "name": "get_artifact"
+  },
+  {
+   "description": "Collections: which exotic armour or exotic weapons (or anything) the user has acquired, filtered by class, name or missing only. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "description": "Class for armour",
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "kind": {
+      "description": "Default exotic-armor",
+      "enum": [
+       "exotic-armor",
+       "exotic-weapons",
+       "all"
+      ],
+      "type": "string"
+     },
+     "missingOnly": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_collectibles"
+  },
+  {
+   "description": "What vendors are selling to a character right now (X\u00fbr, Ada-1, Banshee-44, faction and seasonal vendors...). By default only weapons and armour are listed, with armour stats where Bungie provides them. Filter by vendor name. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "armorSweep": {
+      "description": "List only armour, for every enabled vendor that sells any, with stats (one single-vendor call each). Use for Ghost-mod stock tests.",
+      "type": "boolean"
+     },
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "hashes": {
+      "description": "With a vendor filter, print item and perk hashes for vendor weapons (for wish list checks)",
+      "type": "boolean"
+     },
+     "includeAll": {
+      "description": "Also list non-gear items (materials, bounties...)",
+      "type": "boolean"
+     },
+     "raw": {
+      "description": "Debug: dump the raw itemComponents (stats, sockets) Bungie returned for the matched vendor",
+      "type": "boolean"
+     },
+     "vendor": {
+      "description": "Part of the vendor name, e.g. \"X\u00fbr\" or \"Ada\"",
+      "type": "string"
+     }
+    },
+    "required": [
+     "character"
+    ],
+    "type": "object"
+   },
+   "name": "get_vendors"
+  },
+  {
+   "description": "Per-weapon kill stats for a character from Bungie's unique weapon history (Bungie tracks exotic weapons here): kills, precision kills and precision percentage. Requires sign-in.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "character"
+    ],
+    "type": "object"
+   },
+   "name": "get_weapon_history"
+  },
+  {
+   "description": "Check weapons against the community DIM wish list (Voltron). Pass an item instance id, a weapon name, or equippedOn to check what a character is holding; or an itemHash plus perkHashes to test a specific roll. Returns whether the roll is a recognized God roll or recommended roll (slotted now, or available on the copy) with community notes and tags. Requires sign-in for inventory lookups.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "equippedOn": {
+      "description": "Check the weapons currently equipped on this character",
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "itemHash": {
+      "description": "Weapon item hash (use with perkHashes)",
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991,
+      "type": "integer"
+     },
+     "itemId": {
+      "description": "Item instance id of one of your weapons",
+      "type": "string"
+     },
+     "name": {
+      "description": "Part of a weapon name; checks every copy you own",
+      "type": "string"
+     },
+     "perkHashes": {
+      "description": "Perk plug hashes to test against the wish list for itemHash",
+      "items": {
+       "maximum": 9007199254740991,
+       "minimum": -9007199254740991,
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "refresh": {
+      "description": "Re-download the wish list from GitHub",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "name": "check_wishlist"
+  },
+  {
+   "description": "List the abilities, aspects and fragments available for a class and element (void, solar, arc, stasis, strand, prismatic), with the in-game text and stat modifiers from the manifest. Filter by kind or by name text. Does not say which ones you have unlocked.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "character": {
+      "description": "Class",
+      "enum": [
+       "hunter",
+       "titan",
+       "warlock"
+      ],
+      "type": "string"
+     },
+     "element": {
+      "description": "Subclass element",
+      "enum": [
+       "void",
+       "solar",
+       "arc",
+       "stasis",
+       "strand",
+       "prismatic"
+      ],
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "super",
+       "grenade",
+       "melee",
+       "class ability",
+       "movement",
+       "aspect",
+       "facet",
+       "fragment"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "description": "Part of an option name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "character",
+     "element"
+    ],
+    "type": "object"
+   },
+   "name": "get_subclass_options"
+  },
+  {
+   "description": "Write one markdown reference file per class and element (abilities, aspects, fragments with in-game text and stat effects) to <export dir>/subclasses. Returns the file list.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "export_subclass_options"
+  },
+  {
+   "description": "Look up armor and other plug mods with in-game text, energy cost and stat effects from the manifest. Filter by name text and/or category text (for example \"head\", \"legs\", \"general\").",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "category": {
+      "description": "Part of the plug category identifier",
+      "type": "string"
+     },
+     "limit": {
+      "maximum": 200,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "name": {
+      "description": "Part of a mod name",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_mods"
+  },
+  {
+   "description": "Write markdown reference files of all mods (grouped by plug category) with text and energy cost to <export dir>/mods. Returns the file list.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "export_mods"
+  },
+  {
+   "description": "Which weapons (intrinsic Champion symbol) and plugs/mods stun which Champion type (Barrier, Overload, Unstoppable), from the manifest breakerType field. Filter by weapon/mod name, Champion type, kind (weapon or plug) and item type (e.g. \"Fusion Rifle\").",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "champion": {
+      "enum": [
+       "Barrier",
+       "Overload",
+       "Unstoppable"
+      ],
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "weapon",
+       "plug"
+      ],
+      "type": "string"
+     },
+     "limit": {
+      "maximum": 300,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "name": {
+      "description": "Part of a weapon or plug name",
+      "type": "string"
+     },
+     "type": {
+      "description": "Part of the item type label, e.g. \"Fusion\"",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_champion_weapons"
+  },
+  {
+   "description": "Write <export dir>/champions/champion-weapons.md: every weapon and plug with an intrinsic Champion symbol, grouped by Champion type.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "export_champion_weapons"
+  },
+  {
+   "description": "Static weapon reference from the manifest (not account data): weapon type, rarity, ammo, element, intrinsic frame and intrinsic Champion symbol (Barrier, Overload, Unstoppable). Filter by name, champion, type, element, ammo, frame or rarity. Combine with get_weapons / export_weapons to see which ones the player owns.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "ammo": {
+      "enum": [
+       "Primary",
+       "Special",
+       "Heavy"
+      ],
+      "type": "string"
+     },
+     "champion": {
+      "description": "Any = has some intrinsic Champion symbol",
+      "enum": [
+       "Barrier",
+       "Overload",
+       "Unstoppable",
+       "Any"
+      ],
+      "type": "string"
+     },
+     "element": {
+      "type": "string"
+     },
+     "frame": {
+      "type": "string"
+     },
+     "limit": {
+      "maximum": 300,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "tier": {
+      "description": "e.g. \"Exotic\", \"Legendary\"",
+      "type": "string"
+     },
+     "type": {
+      "description": "e.g. \"Fusion\", \"Pulse\"",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_weapon_reference"
+  },
+  {
+   "description": "Write <export dir>/weapons/weapon-reference.md and weapon-reference.csv: every weapon with type, rarity, ammo, element, frame and intrinsic Champion symbol.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "export_weapon_reference"
+  },
+  {
+   "description": "List every seasonal artifact the account holds (equipped, in character inventories, or in the vault) with item ids. Use get_item with an id and options to read its perk tiers and perks, and equip_items to switch artifacts.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "list_artifacts"
+  },
+  {
+   "description": "Read your DIM data live from DIM Sync (read-only; use set_dim to change tags or notes): item tags and notes, saved loadouts, and shader or mod tags. Tags are keyed by item instance id, so they join to get_weapons and get_armor ids. Counts come first; use filters for detail. This changes nothing in DIM or in game.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "hasNotes": {
+      "description": "Only entries that have notes",
+      "type": "boolean"
+     },
+     "itemId": {
+      "description": "Only the tag for this item instance id",
+      "type": "string"
+     },
+     "limit": {
+      "description": "Max entries (default 100)",
+      "maximum": 500,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "loadoutName": {
+      "description": "Part of a loadout name; returns those loadouts in full",
+      "type": "string"
+     },
+     "tag": {
+      "description": "Only tags with this value",
+      "enum": [
+       "favorite",
+       "keep",
+       "infuse",
+       "junk",
+       "archive"
+      ],
+      "type": "string"
+     },
+     "what": {
+      "description": "summary (default) gives counts; the others list entries",
+      "enum": [
+       "summary",
+       "tags",
+       "loadouts",
+       "hashtags"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_dim"
+  },
+  {
+   "description": "Change DIM item tags and notes (favorite, keep, infuse, junk, archive). Defaults to a preview (dryRun true) that shows each item before and after and changes nothing. Apply only after the player says yes, with dryRun false. An omitted field is left unchanged, and null clears it. Saves the previous values to a backup file first, then re-reads DIM to verify. Does not touch loadouts, shaders, or anything in game, and never dismantles or locks items.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "changes": {
+      "description": "Up to 50 item changes per call",
+      "items": {
+       "properties": {
+        "itemId": {
+         "description": "Item instance id (from get_weapons, get_armor, or get_dim)",
+         "pattern": "^\\d{1,20}$",
+         "type": "string"
+        },
+        "notes": {
+         "anyOf": [
+          {
+           "maxLength": 1024,
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "New notes (max 1024 characters); null removes them; omit to leave unchanged"
+        },
+        "tag": {
+         "anyOf": [
+          {
+           "enum": [
+            "favorite",
+            "keep",
+            "infuse",
+            "junk",
+            "archive"
+           ],
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "New tag; null removes the tag; omit to leave unchanged"
+        }
+       },
+       "required": [
+        "itemId"
+       ],
+       "type": "object"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "type": "array"
+     },
+     "dryRun": {
+      "description": "Default true: preview only. Set false only after the player confirms the preview",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "changes"
+    ],
+    "type": "object"
+   },
+   "name": "set_dim"
+  },
+  {
+   "description": "Look up Clarity community-verified tooltip text (exact perk, trait, mod, fragment, aspect, and exotic numbers) by name. Tiers read 1|2|3 (copies of a mod); PvE values come first with PvP in [brackets]; \"?\" means the value is unknown, so never fill it in. Always credit Clarity when quoting. Refreshes its local copy when Clarity publishes a new version.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "exact": {
+      "description": "Match the whole name exactly",
+      "type": "boolean"
+     },
+     "limit": {
+      "description": "Max entries (default 5)",
+      "maximum": 25,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "name": {
+      "description": "Perk, mod, fragment, aspect, or exotic name, or part of one",
+      "minLength": 1,
+      "type": "string"
+     },
+     "refresh": {
+      "description": "Force a fresh download",
+      "type": "boolean"
+     },
+     "type": {
+      "description": "Part of the Clarity type, e.g. \"Armor Mod\", \"Weapon Trait\", \"Subclass Fragment\", \"Exotic\"",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "name": "get_clarity"
+  },
+  {
+   "description": "List Bungie news articles with exact publish dates and links, newest first (patch notes, hotfixes, This Week in Destiny). Use it to date an update or to check whether anything changed; bungie.net news pages cannot be read as plain web pages. If a category returns nothing, retry without the filter. Reports dates exactly as Bungie publishes them.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "category": {
+      "description": "Bungie category filter, e.g. \"updates\" or \"news\"; leave empty for everything",
+      "type": "string"
+     },
+     "includeBody": {
+      "description": "Include each article body as HTML (large)",
+      "type": "boolean"
+     },
+     "limit": {
+      "description": "Max articles (default 10)",
+      "maximum": 30,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "page": {
+      "description": "Page number, 0 is newest",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "name": "get_news"
+  },
+  {
+   "description": "List all available World's First contest leaderboards for raids and dungeons",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "list_leaderboards"
+  },
+  {
+   "description": "Get the World's First contest leaderboard for a specific raid or dungeon. Returns top 100 completions with player details.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "activity": {
+      "description": "Activity name or slug (e.g., \"salvationsedge\", \"Salvation's Edge\", \"duality\")",
+      "type": "string"
+     },
+     "limit": {
+      "description": "Number of entries to return (default: 10)",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "activity"
+    ],
+    "type": "object"
+   },
+   "name": "get_leaderboard"
+  },
+  {
+   "description": "Search for a player across all World's First leaderboards to find their contest completions",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "player": {
+      "description": "Player name, Bungie name (e.g., \"Player#1234\"), or membership ID",
+      "type": "string"
+     }
+    },
+    "required": [
+     "player"
+    ],
+    "type": "object"
+   },
+   "name": "search_leaderboard_player"
+  },
+  {
+   "description": "Filter leaderboard entries by activity name (partial), rank range, or partial player name. All filters are optional and case-insensitive.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "activity": {
+      "description": "Activity name (partial match, e.g., \"Last Wish\")",
+      "type": "string"
+     },
+     "maxRank": {
+      "description": "Maximum rank (inclusive)",
+      "type": "number"
+     },
+     "minRank": {
+      "description": "Minimum rank (inclusive)",
+      "type": "number"
+     },
+     "player": {
+      "description": "Player name (partial match, e.g., \"Datto\")",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "name": "filter_leaderboard_entries"
+  },
+  {
+   "description": "Get the World's First completion details for a specific raid or dungeon",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "activity": {
+      "description": "Activity name or slug (e.g., \"salvationsedge\", \"Salvation's Edge\", \"duality\")",
+      "type": "string"
+     }
+    },
+    "required": [
+     "activity"
+    ],
+    "type": "object"
+   },
+   "name": "get_worlds_first"
+  },
+  {
+   "description": "Get detailed PGCR (Post-Game Carnage Report) information for a leaderboard entry",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "activity": {
+      "description": "Activity name or slug",
+      "type": "string"
+     },
+     "rank": {
+      "description": "Rank position (1-100)",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "activity",
+     "rank"
+    ],
+    "type": "object"
+   },
+   "name": "get_leaderboard_pgcr"
+  },
+  {
+   "description": "Compare two players' World's First contest achievements",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "player1": {
+      "description": "First player name or Bungie name",
+      "type": "string"
+     },
+     "player2": {
+      "description": "Second player name or Bungie name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "player1",
+     "player2"
+    ],
+    "type": "object"
+   },
+   "name": "compare_leaderboard_players"
+  },
+  {
+   "description": "Get aggregate statistics across all World's First leaderboards",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {},
+    "type": "object"
+   },
+   "name": "get_leaderboard_stats"
+  },
+  {
+   "description": "Get contest/team-first/global leaderboards. Returns cached results if RaidHub API key is not configured.",
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+     "activity": {
+      "description": "Activity id/slug (for team_first)",
+      "type": "string"
+     },
+     "category": {
+      "description": "Category for global/raid leaderboards (e.g. clears)",
+      "type": "string"
+     },
+     "count": {
+      "description": "Items per page",
+      "type": "number"
+     },
+     "forceLive": {
+      "description": "If true, attempt to fetch live data (requires RAIDHUB_API_KEY)",
+      "type": "boolean"
+     },
+     "kind": {
+      "description": "Type of leaderboard to fetch",
+      "enum": [
+       "contest",
+       "team_first",
+       "raid",
+       "global",
+       "clan"
+      ],
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number",
+      "type": "number"
+     },
+     "raid": {
+      "description": "Raid id/slug (for contest/raid kinds)",
+      "type": "string"
+     },
+     "version": {
+      "description": "Version id (for team_first)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "type": "object"
+   },
+   "name": "raidhub_public_leaderboard"
+  }
+ ]
+}

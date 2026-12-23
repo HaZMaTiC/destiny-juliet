@@ -1,0 +1,12 @@
+# Never commit secrets or runtime state
+.env
+.env.*
+tokens.json
+cache/
+dim/
+exports/
+node_modules/
+*.log
+.DS_Store
+# Local porting helpers
+tools-dev/
