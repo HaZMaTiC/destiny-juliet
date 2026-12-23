@@ -39,6 +39,10 @@ Releases are tagged (`v0.1.0` and so on). Use `git checkout <tag>` to stay on a 
 - Nothing dismantles items. DIM loadouts are read-only.
 - Bungie reads lag writes by one to three minutes, so retry a follow-up that says "already there".
 
+## License
+
+MIT, see `LICENSE` and `NOTICE` (credits to Destiny Zen and the original destiny2-mcp-server).
+
 ## Never commit
 
 `.env`, `tokens.json`, `cache/`, `dim/`, and `exports/` are in `.gitignore`. Check `git status` before every commit.
