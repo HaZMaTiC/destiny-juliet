@@ -26,7 +26,7 @@ const HELP = `J.U.L.I.E.T. commands
   register      add JULIET to Claude's config (backs it up first)
   unregister    remove JULIET from Claude's config
 Options: --home <runtime folder>   --config <Claude config file>   --dry-run
-Runtime folder: --home, else JULIET_HOME, else ~/.destiny-juliet`;
+Runtime folder: --home, else JULIET_HOME, else ~/Developer/destiny-juliet`;
 
 export async function main(argv, { out = (s) => process.stdout.write(s + '\n'), err = (s) => process.stderr.write(s + '\n') } = {}) {
   const opts = parseArgs(argv);

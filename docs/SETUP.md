@@ -35,21 +35,22 @@ The API Key, client_id, and client_secret are credentials. Never paste them into
 In Terminal:
 
 ```
-mkdir -p ~/Developer && cd ~/Developer
+ICLOUD="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
+mkdir -p "$ICLOUD/Developer" && cd "$ICLOUD/Developer"
 git clone https://github.com/HaZMaTiC/destiny-juliet
 cd destiny-juliet
 ```
 
-Keep the code outside iCloud Drive and other synced folders. `~/Developer` is fine.
+This puts the code in a `Developer` folder in your iCloud Drive. macOS may ask whether Terminal can access iCloud Drive. Allow it. Only the code lives here. Your keys go in a separate local folder in the next step.
 
 ## Step 3: Save your keys privately
 
-Your keys live in a separate folder, `~/.destiny-juliet`, which never goes into Git. Create the file and open it in TextEdit:
+Your keys, sign-in, and caches live in a separate local folder, `~/Developer/destiny-juliet`. It stays on your Mac, outside iCloud, and never goes into Git. Create the file and open it in TextEdit:
 
 ```
-mkdir -p ~/.destiny-juliet
-touch ~/.destiny-juliet/.env && chmod 600 ~/.destiny-juliet/.env
-open -e ~/.destiny-juliet/.env
+mkdir -p ~/Developer/destiny-juliet
+touch ~/Developer/destiny-juliet/.env && chmod 600 ~/Developer/destiny-juliet/.env
+open -e ~/Developer/destiny-juliet/.env
 ```
 
 Type these three lines with your own values, with no quotes and no spaces around the `=`, then save and close:
@@ -97,7 +98,7 @@ The `destiny-2` skill teaches Claude the game and how to use JULIET's tools. It 
 ## Updating
 
 ```
-cd ~/Developer/destiny-juliet
+cd "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Developer/destiny-juliet"
 git pull
 node --test
 ```
@@ -111,7 +112,8 @@ Then fully quit Claude with Cmd+Q and reopen it. Releases are tagged, and `git c
 - **Sign-in fails after you paste the address:** check the client id and secret in `.env` for stray spaces, and confirm the application's OAuth Client Type is Confidential.
 - **"The state in that address does not match":** run `auth` again and paste the address from that same run.
 - **JULIET's tools are missing in Claude:** quit with Cmd+Q, reopen, and run `doctor`. If it reports that JULIET is not registered, run `register` again.
-- **`doctor` says `.env` is not private:** run `chmod 600 ~/.destiny-juliet/.env`.
+- **`doctor` says `.env` is not private:** run `chmod 600 ~/Developer/destiny-juliet/.env`.
+- **A command says a file is missing or empty:** iCloud may not have downloaded it. In Finder, right-click the `destiny-juliet` code folder in iCloud Drive and choose Keep Downloaded.
 - **`node` is not found:** install Node from https://nodejs.org and open a new Terminal window.
 - **Gear changes fail with a character error:** the character must be in orbit, in a social space, or offline.
 - **A write says "already there" or "slot is empty":** Bungie reads lag writes by one to three minutes. Wait and retry.

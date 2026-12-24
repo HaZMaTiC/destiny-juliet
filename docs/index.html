@@ -31,15 +31,16 @@ td:first-child{white-space:nowrap;width:1%}.args{margin-top:.3rem;color:var(--mu
 <p>The API Key, client_id, and client_secret are credentials. Never paste them into a chat (Claude included), an email, or Git. If one leaks, disable it or generate a new one on the same Bungie page. The most common setup failure is a stray space or a missing character when copying them, and Step 4 catches that.</p>
 <h2>Step 2: Get the code</h2>
 <p>In Terminal:</p>
-<pre><code>mkdir -p ~/Developer &amp;&amp; cd ~/Developer
+<pre><code>ICLOUD="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
+mkdir -p "$ICLOUD/Developer" &amp;&amp; cd "$ICLOUD/Developer"
 git clone https://github.com/HaZMaTiC/destiny-juliet
 cd destiny-juliet</code></pre>
-<p>Keep the code outside iCloud Drive and other synced folders. <code>~/Developer</code> is fine.</p>
+<p>This puts the code in a <code>Developer</code> folder in your iCloud Drive. macOS may ask whether Terminal can access iCloud Drive. Allow it. Only the code lives here. Your keys go in a separate local folder in the next step.</p>
 <h2>Step 3: Save your keys privately</h2>
-<p>Your keys live in a separate folder, <code>~/.destiny-juliet</code>, which never goes into Git. Create the file and open it in TextEdit:</p>
-<pre><code>mkdir -p ~/.destiny-juliet
-touch ~/.destiny-juliet/.env &amp;&amp; chmod 600 ~/.destiny-juliet/.env
-open -e ~/.destiny-juliet/.env</code></pre>
+<p>Your keys, sign-in, and caches live in a separate local folder, <code>~/Developer/destiny-juliet</code>. It stays on your Mac, outside iCloud, and never goes into Git. Create the file and open it in TextEdit:</p>
+<pre><code>mkdir -p ~/Developer/destiny-juliet
+touch ~/Developer/destiny-juliet/.env &amp;&amp; chmod 600 ~/Developer/destiny-juliet/.env
+open -e ~/Developer/destiny-juliet/.env</code></pre>
 <p>Type these three lines with your own values, with no quotes and no spaces around the <code>=</code>, then save and close:</p>
 <pre><code>BUNGIE_API_KEY=paste-your-api-key
 BUNGIE_CLIENT_ID=paste-your-client-id
@@ -59,12 +60,12 @@ BUNGIE_CLIENT_SECRET=paste-your-client-secret</code></pre>
 <h2>Step 8: Add the Destiny 2 skill</h2>
 <p>The <code>destiny-2</code> skill teaches Claude the game and how to use JULIET's tools. It is provided separately from this repository. Add it in Claude's settings under skills. On first use, Claude asks for your Bungie name and creates a player file for your gear, goals, and preferences.</p>
 <h2>Updating</h2>
-<pre><code>cd ~/Developer/destiny-juliet
+<pre><code>cd "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Developer/destiny-juliet"
 git pull
 node --test</code></pre>
 <p>Then fully quit Claude with Cmd+Q and reopen it. Releases are tagged, and <code>git checkout &lt;tag&gt;</code> stays on one.</p>
 <h2>Troubleshooting</h2>
-<ul><li><strong>Bungie shows an error before you can approve:</strong> the Redirect URL on your Bungie application must be exactly <code>https://localhost:7777/callback</code>.</li><li>**<code>doctor</code> says the API key looks wrong, or Bungie rejects it:** copy it again from your application's page. It is 32 characters with no spaces.</li><li><strong>Sign-in fails after you paste the address:</strong> check the client id and secret in <code>.env</code> for stray spaces, and confirm the application's OAuth Client Type is Confidential.</li><li><strong>"The state in that address does not match":</strong> run <code>auth</code> again and paste the address from that same run.</li><li><strong>JULIET's tools are missing in Claude:</strong> quit with Cmd+Q, reopen, and run <code>doctor</code>. If it reports that JULIET is not registered, run <code>register</code> again.</li><li>**<code>doctor</code> says <code>.env</code> is not private:** run <code>chmod 600 ~/.destiny-juliet/.env</code>.</li><li>**<code>node</code> is not found:** install Node from <a href="https://nodejs.org">https://nodejs.org</a> and open a new Terminal window.</li><li><strong>Gear changes fail with a character error:</strong> the character must be in orbit, in a social space, or offline.</li><li><strong>A write says "already there" or "slot is empty":</strong> Bungie reads lag writes by one to three minutes. Wait and retry.</li></ul>
+<ul><li><strong>Bungie shows an error before you can approve:</strong> the Redirect URL on your Bungie application must be exactly <code>https://localhost:7777/callback</code>.</li><li>**<code>doctor</code> says the API key looks wrong, or Bungie rejects it:** copy it again from your application's page. It is 32 characters with no spaces.</li><li><strong>Sign-in fails after you paste the address:</strong> check the client id and secret in <code>.env</code> for stray spaces, and confirm the application's OAuth Client Type is Confidential.</li><li><strong>"The state in that address does not match":</strong> run <code>auth</code> again and paste the address from that same run.</li><li><strong>JULIET's tools are missing in Claude:</strong> quit with Cmd+Q, reopen, and run <code>doctor</code>. If it reports that JULIET is not registered, run <code>register</code> again.</li><li>**<code>doctor</code> says <code>.env</code> is not private:** run <code>chmod 600 ~/Developer/destiny-juliet/.env</code>.</li><li><strong>A command says a file is missing or empty:</strong> iCloud may not have downloaded it. In Finder, right-click the <code>destiny-juliet</code> code folder in iCloud Drive and choose Keep Downloaded.</li><li>**<code>node</code> is not found:** install Node from <a href="https://nodejs.org">https://nodejs.org</a> and open a new Terminal window.</li><li><strong>Gear changes fail with a character error:</strong> the character must be in orbit, in a social space, or offline.</li><li><strong>A write says "already there" or "slot is empty":</strong> Bungie reads lag writes by one to three minutes. Wait and retry.</li></ul>
 
 <h2>Safety rules for write tools</h2>
 <ul><li><code>equip_items</code>, <code>transfer_items</code>, <code>set_lock</code>, <code>set_sockets</code>, and <code>set_perks</code> apply when <code>dryRun</code> is omitted, so pass <code>dryRun: true</code> to preview. <code>set_dim</code> previews by default.</li>

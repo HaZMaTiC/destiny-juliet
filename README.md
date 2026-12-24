@@ -11,8 +11,8 @@ Joint Universal Lore, Intelligence, and Encryption Terminal. A local MCP server 
 
 The full walkthrough, including creating the Bungie application, is in [docs/SETUP.md](docs/SETUP.md). You can also give it to Claude and ask it to guide you. In short:
 
-1. Clone this repo outside any synced drive: `git clone https://github.com/HaZMaTiC/destiny-juliet`.
-2. Put `BUNGIE_API_KEY`, `BUNGIE_CLIENT_ID`, and `BUNGIE_CLIENT_SECRET` in `~/.destiny-juliet/.env`. That runtime folder holds secrets, tokens, caches, and DIM state, and never goes in Git. Use `--home <folder>` on the commands below, or set `JULIET_HOME`, to keep it elsewhere.
+1. Clone this repo: `git clone https://github.com/HaZMaTiC/destiny-juliet`. The maintainer keeps the code in iCloud Drive under `Developer`, and the guide does the same.
+2. Put `BUNGIE_API_KEY`, `BUNGIE_CLIENT_ID`, and `BUNGIE_CLIENT_SECRET` in `~/Developer/destiny-juliet/.env`. That local runtime folder holds secrets, tokens, caches, and DIM state. Keep it outside iCloud, and it never goes in Git. Use `--home <folder>` on the commands below, or set `JULIET_HOME`, to put it elsewhere.
 3. Run `node src/cli.js doctor` and fix what it reports.
 4. Run `node src/cli.js auth` to sign in (paste-the-code).
 5. Run `node src/cli.js register` to add JULIET to Claude's config (a backup is made), then fully quit Claude (Cmd+Q) and reopen it.

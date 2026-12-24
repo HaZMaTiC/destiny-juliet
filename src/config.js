@@ -15,10 +15,10 @@ const num = (env, key, def, min, max) => {
 /** The folder this code lives in (the project root). Exports land in <root>/exports unless JULIET_EXPORT_DIR says otherwise. */
 export const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Runtime folder: JULIET_HOME if set, else ~/.destiny-juliet. Holds .env, tokens, caches, backups. */
+/** Runtime folder: JULIET_HOME if set, else ~/Developer/destiny-juliet. Holds .env, tokens, caches, backups. */
 export function resolveHome(env = process.env) {
   const h = env.JULIET_HOME && env.JULIET_HOME.trim();
-  return path.resolve(h ? h.replace(/^~(?=$|\/)/, os.homedir()) : path.join(os.homedir(), '.destiny-juliet'));
+  return path.resolve(h ? h.replace(/^~(?=$|\/)/, os.homedir()) : path.join(os.homedir(), 'Developer', 'destiny-juliet'));
 }
 
 export function loadConfig(env = process.env) {
