@@ -20,30 +20,51 @@ td:first-child{white-space:nowrap;width:1%}.args{margin-top:.3rem;color:var(--mu
 <div class="sub">Joint Universal Lore, Intelligence, and Encryption Terminal · version 0.1.0 · 71 tools</div>
 <p>A local MCP server for Destiny 2 that talks straight to the Bungie.net API, with zero third-party packages. It runs on your own Mac, and your Bungie sign-in and keys never leave it.</p>
 
+<p>This guide takes you from nothing to a working JULIET, including creating your own Bungie application. Allow about 30 minutes. You can follow it yourself, or give this guide to Claude and ask it to walk you through it one step at a time.</p>
 <h2>What you need</h2>
-<ul><li>macOS with Claude Desktop, and Node 18 or newer. There is no <code>npm install</code>.</li>
-<li>Your own Bungie application: Private, OAuth client type Confidential, redirect URL <code>https://localhost:7777/callback</code>, scopes Read Destiny 2 information plus Move or equip.</li>
-<li>Never share the application's key or secret, and never paste them into chat.</li></ul>
-
-<h2>Install</h2>
-<ol>
-<li>Clone the repo to a folder outside any synced drive:<pre><code>git clone https://github.com/HaZMaTiC/destiny-juliet</code></pre></li>
-<li>Make a separate runtime folder, for example <code>~/Developer/destiny-juliet</code>. It holds <code>.env</code>, tokens, caches, and DIM state, and never goes in Git.</li>
-<li>Put <code>BUNGIE_API_KEY</code>, <code>BUNGIE_CLIENT_ID</code>, and <code>BUNGIE_CLIENT_SECRET</code> in that folder's <code>.env</code>.</li>
-<li>Check the machine:<pre><code>node src/cli.js doctor --home ~/Developer/destiny-juliet</code></pre></li>
-<li>Sign in to Bungie (paste-the-code):<pre><code>node src/cli.js auth --home ~/Developer/destiny-juliet</code></pre></li>
-<li>Add JULIET to Claude's config (a backup is made):<pre><code>node src/cli.js register --home ~/Developer/destiny-juliet</code></pre></li>
-<li>Fully quit Claude with Cmd+Q and reopen it.</li></ol>
-
-<h2>Update</h2>
-<ol><li>In the clone, run <code>git pull</code>.</li><li>Run <code>node --test</code>. It takes about a second.</li><li>Fully quit Claude with Cmd+Q and reopen it.</li></ol>
-<p class="note">Releases are tagged. Use <code>git checkout &lt;tag&gt;</code> to stay on one.</p>
-
+<ul><li>A Mac with Claude Desktop installed and signed in.</li><li>A Bungie.net account that has your Destiny 2 characters on it. This is the account you sign in with at bungie.net.</li><li>Node 18 or newer. Run <code>node --version</code> in Terminal to check. If it is missing or older, install the LTS version from <a href="https://nodejs.org">https://nodejs.org</a>, then open a new Terminal window.</li><li>Git. The first time you run <code>git</code> in Terminal, macOS offers to install Apple's command line tools. Accept.</li></ul>
+<h2>Step 1: Create your Bungie application</h2>
+<p>Each person needs their own Bungie application. It is what gives JULIET permission to read and manage your Destiny 2 account. It takes about ten minutes and costs nothing.</p>
+<ol><li>Open <a href="https://www.bungie.net/en/Application">https://www.bungie.net/en/Application</a> and sign in with your Bungie.net account.</li><li>Choose to create a new application.</li><li>Fill in the form with the values below.</li><li>Save it, then open the application's page and find three values: the API Key, the OAuth client_id, and the OAuth client_secret. You need all three in Step 3.</li></ol>
+<p>Form values:</p>
+<ul><li><strong>Application name:</strong> anything, for example <code>JULIET</code>.</li><li><strong>Application Status:</strong> <code>Private</code>. This only means the app is not listed in Bungie's public app directory. It works the same.</li><li><strong>Website:</strong> any valid https link, for example <code>https://github.com/HaZMaTiC/destiny-juliet</code>.</li><li><strong>OAuth Client Type:</strong> <code>Confidential</code>. This is what gives you a client secret.</li><li><strong>Redirect URL:</strong> exactly <code>https://localhost:7777/callback</code>. This address will not load in your browser during sign-in, and that is expected.</li><li><strong>Scope:</strong> tick the one for reading your Destiny 2 information and the one for moving or equipping Destiny gear. The wording on the form may differ slightly. Leave the other scopes off.</li><li><strong>Origin Header:</strong> leave it empty.</li></ul>
+<p>The API Key, client_id, and client_secret are credentials. Never paste them into a chat (Claude included), an email, or Git. If one leaks, disable it or generate a new one on the same Bungie page. The most common setup failure is a stray space or a missing character when copying them, and Step 4 catches that.</p>
+<h2>Step 2: Get the code</h2>
+<p>In Terminal:</p>
+<pre><code>mkdir -p ~/Developer &amp;&amp; cd ~/Developer
+git clone https://github.com/HaZMaTiC/destiny-juliet
+cd destiny-juliet</code></pre>
+<p>Keep the code outside iCloud Drive and other synced folders. <code>~/Developer</code> is fine.</p>
+<h2>Step 3: Save your keys privately</h2>
+<p>Your keys live in a separate folder, <code>~/.destiny-juliet</code>, which never goes into Git. Create the file and open it in TextEdit:</p>
+<pre><code>mkdir -p ~/.destiny-juliet
+touch ~/.destiny-juliet/.env &amp;&amp; chmod 600 ~/.destiny-juliet/.env
+open -e ~/.destiny-juliet/.env</code></pre>
+<p>Type these three lines with your own values, with no quotes and no spaces around the <code>=</code>, then save and close:</p>
+<pre><code>BUNGIE_API_KEY=paste-your-api-key
+BUNGIE_CLIENT_ID=paste-your-client-id
+BUNGIE_CLIENT_SECRET=paste-your-client-secret</code></pre>
+<h2>Step 4: Check the setup</h2>
+<pre><code>node src/cli.js doctor</code></pre>
+<p>It lists what is ready and what to fix, and it never prints your secrets. At this point the Node, <code>.env</code>, and API key checks should pass. The sign-in and Claude registration checks fail until the next two steps.</p>
+<h2>Step 5: Sign in to Bungie</h2>
+<pre><code>node src/cli.js auth</code></pre>
+<p>Your browser opens Bungie's approval page. Sign in and approve. The browser then goes to <code>https://localhost:7777/callback</code> and shows an error page. That is expected. Copy the full address from the browser's address bar (it contains <code>code=</code> and <code>state=</code>), paste it into Terminal, and press Return.</p>
+<p>The sign-in lasts a limited time. <code>doctor</code> shows how many days are left. Run <code>auth</code> again when it expires.</p>
+<h2>Step 6: Connect JULIET to Claude</h2>
+<pre><code>node src/cli.js register</code></pre>
+<p>This adds JULIET to Claude Desktop's config after making a backup, and leaves any other servers alone. Then fully quit Claude with Cmd+Q (closing the window is not enough) and reopen it. Run <code>node src/cli.js doctor</code> again. Everything should now pass.</p>
+<h2>Step 7: Try it</h2>
+<p>In a new chat in Claude Desktop, ask: "Use JULIET to show which Bungie account I am signed in as." Allow the tool if Claude asks. Then try: "What is my main character wearing?"</p>
+<h2>Step 8: Add the Destiny 2 skill</h2>
+<p>The <code>destiny-2</code> skill teaches Claude the game and how to use JULIET's tools. It is provided separately from this repository. Add it in Claude's settings under skills. On first use, Claude asks for your Bungie name and creates a player file for your gear, goals, and preferences.</p>
+<h2>Updating</h2>
+<pre><code>cd ~/Developer/destiny-juliet
+git pull
+node --test</code></pre>
+<p>Then fully quit Claude with Cmd+Q and reopen it. Releases are tagged, and <code>git checkout &lt;tag&gt;</code> stays on one.</p>
 <h2>Troubleshooting</h2>
-<ul><li>Tools missing after an update: Claude was not fully quit. Use Cmd+Q, not the window close button.</li>
-<li>Sign-in expired: run the <code>auth</code> command again, then restart Claude.</li>
-<li>A write says "already there" or "slot is empty": Bungie reads lag writes by one to three minutes. Wait and retry.</li>
-<li>Gear changes fail with a character error: the character must be in orbit, a social space, or offline.</li></ul>
+<ul><li><strong>Bungie shows an error before you can approve:</strong> the Redirect URL on your Bungie application must be exactly <code>https://localhost:7777/callback</code>.</li><li>**<code>doctor</code> says the API key looks wrong, or Bungie rejects it:** copy it again from your application's page. It is 32 characters with no spaces.</li><li><strong>Sign-in fails after you paste the address:</strong> check the client id and secret in <code>.env</code> for stray spaces, and confirm the application's OAuth Client Type is Confidential.</li><li><strong>"The state in that address does not match":</strong> run <code>auth</code> again and paste the address from that same run.</li><li><strong>JULIET's tools are missing in Claude:</strong> quit with Cmd+Q, reopen, and run <code>doctor</code>. If it reports that JULIET is not registered, run <code>register</code> again.</li><li>**<code>doctor</code> says <code>.env</code> is not private:** run <code>chmod 600 ~/.destiny-juliet/.env</code>.</li><li>**<code>node</code> is not found:** install Node from <a href="https://nodejs.org">https://nodejs.org</a> and open a new Terminal window.</li><li><strong>Gear changes fail with a character error:</strong> the character must be in orbit, in a social space, or offline.</li><li><strong>A write says "already there" or "slot is empty":</strong> Bungie reads lag writes by one to three minutes. Wait and retry.</li></ul>
 
 <h2>Safety rules for write tools</h2>
 <ul><li><code>equip_items</code>, <code>transfer_items</code>, <code>set_lock</code>, <code>set_sockets</code>, and <code>set_perks</code> apply when <code>dryRun</code> is omitted, so pass <code>dryRun: true</code> to preview. <code>set_dim</code> previews by default.</li>

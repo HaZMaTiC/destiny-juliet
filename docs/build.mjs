@@ -23,6 +23,32 @@ const rows = [
 ].join('\n');
 const total = Object.keys(frozen).length + Object.keys(ext).length;
 
+// Minimal markdown to HTML for docs/SETUP.md: headings, paragraphs, lists, code fences, `code`, **bold**, and bare links.
+const inline = (text) => text.split(/(`[^`]+`)/).map((part) => {
+  if (/^`[^`]+`$/.test(part)) return `<code>${esc(part.slice(1, -1))}</code>`;
+  return esc(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(https?:\/\/[^\s<]*[^\s<.,:;)])/g, '<a href="$1">$1</a>');
+}).join('');
+function mdToHtml(md) {
+  const out = [];
+  let para = [], list = null, fence = null;
+  const flushPara = () => { if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`); para = []; };
+  const flushList = () => { if (list) out.push(`<${list.tag}${list.start > 1 ? ` start="${list.start}"` : ''}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`); list = null; };
+  for (const line of md.split('\n')) {
+    if (fence) { if (line.startsWith('```')) { out.push(`<pre><code>${esc(fence.join('\n'))}</code></pre>`); fence = null; } else fence.push(line); continue; }
+    if (line.startsWith('```')) { flushPara(); flushList(); fence = []; continue; }
+    let m;
+    if ((m = /^(#{1,3}) (.*)/.exec(line))) { flushPara(); flushList(); if (m[1].length > 1) out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
+    if ((m = /^(\d+)\. (.*)/.exec(line))) { flushPara(); if (!list || list.tag !== 'ol') { flushList(); list = { tag: 'ol', start: Number(m[1]), items: [] }; } list.items.push(m[2]); continue; }
+    if ((m = /^- (.*)/.exec(line))) { flushPara(); if (!list || list.tag !== 'ul') { flushList(); list = { tag: 'ul', items: [] }; } list.items.push(m[1]); continue; }
+    if (!line.trim()) { flushPara(); flushList(); continue; }
+    flushList(); para.push(line.trim());
+  }
+  flushPara(); flushList();
+  return out.join('\n');
+}
+const setupMd = fs.readFileSync(path.join(here, 'SETUP.md'), 'utf8').split('\n## If you are Claude')[0];
+const setupHtml = mdToHtml(setupMd);
+
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>J.U.L.I.E.T.</title>
@@ -45,30 +71,7 @@ td:first-child{white-space:nowrap;width:1%}.args{margin-top:.3rem;color:var(--mu
 <div class="sub">Joint Universal Lore, Intelligence, and Encryption Terminal · version ${esc(pkg.version)} · ${total} tools</div>
 <p>A local MCP server for Destiny 2 that talks straight to the Bungie.net API, with zero third-party packages. It runs on your own Mac, and your Bungie sign-in and keys never leave it.</p>
 
-<h2>What you need</h2>
-<ul><li>macOS with Claude Desktop, and Node 18 or newer. There is no <code>npm install</code>.</li>
-<li>Your own Bungie application: Private, OAuth client type Confidential, redirect URL <code>https://localhost:7777/callback</code>, scopes Read Destiny 2 information plus Move or equip.</li>
-<li>Never share the application's key or secret, and never paste them into chat.</li></ul>
-
-<h2>Install</h2>
-<ol>
-<li>Clone the repo to a folder outside any synced drive:<pre><code>git clone https://github.com/HaZMaTiC/destiny-juliet</code></pre></li>
-<li>Make a separate runtime folder, for example <code>~/Developer/destiny-juliet</code>. It holds <code>.env</code>, tokens, caches, and DIM state, and never goes in Git.</li>
-<li>Put <code>BUNGIE_API_KEY</code>, <code>BUNGIE_CLIENT_ID</code>, and <code>BUNGIE_CLIENT_SECRET</code> in that folder's <code>.env</code>.</li>
-<li>Check the machine:<pre><code>node src/cli.js doctor --home ~/Developer/destiny-juliet</code></pre></li>
-<li>Sign in to Bungie (paste-the-code):<pre><code>node src/cli.js auth --home ~/Developer/destiny-juliet</code></pre></li>
-<li>Add JULIET to Claude's config (a backup is made):<pre><code>node src/cli.js register --home ~/Developer/destiny-juliet</code></pre></li>
-<li>Fully quit Claude with Cmd+Q and reopen it.</li></ol>
-
-<h2>Update</h2>
-<ol><li>In the clone, run <code>git pull</code>.</li><li>Run <code>node --test</code>. It takes about a second.</li><li>Fully quit Claude with Cmd+Q and reopen it.</li></ol>
-<p class="note">Releases are tagged. Use <code>git checkout &lt;tag&gt;</code> to stay on one.</p>
-
-<h2>Troubleshooting</h2>
-<ul><li>Tools missing after an update: Claude was not fully quit. Use Cmd+Q, not the window close button.</li>
-<li>Sign-in expired: run the <code>auth</code> command again, then restart Claude.</li>
-<li>A write says "already there" or "slot is empty": Bungie reads lag writes by one to three minutes. Wait and retry.</li>
-<li>Gear changes fail with a character error: the character must be in orbit, a social space, or offline.</li></ul>
+${setupHtml}
 
 <h2>Safety rules for write tools</h2>
 <ul><li><code>equip_items</code>, <code>transfer_items</code>, <code>set_lock</code>, <code>set_sockets</code>, and <code>set_perks</code> apply when <code>dryRun</code> is omitted, so pass <code>dryRun: true</code> to preview. <code>set_dim</code> previews by default.</li>

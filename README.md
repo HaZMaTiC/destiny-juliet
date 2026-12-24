@@ -4,17 +4,18 @@ Joint Universal Lore, Intelligence, and Encryption Terminal. A local MCP server 
 
 ## Requirements
 
-- macOS with Claude Desktop, and Node 18 or newer. There is no `npm install`.
-- Your own Bungie application (Private, OAuth client type Confidential, redirect URL `https://localhost:7777/callback`, scopes Read Destiny 2 information plus Move or equip). Never share its key or secret.
+- macOS with Claude Desktop, Node 18 or newer, and Git. There is no `npm install`.
+- Your own Bungie application (Private, OAuth client type Confidential, redirect URL `https://localhost:7777/callback`, scopes for reading Destiny 2 information and for moving or equipping gear). Never share its key or secret.
 
 ## Install
 
-1. Clone this repo to a folder outside any synced drive: `git clone https://github.com/HaZMaTiC/destiny-juliet`.
-2. Make a separate runtime folder for secrets and state (for example `~/Developer/destiny-juliet`). It holds `.env`, tokens, caches, and DIM state, and never goes in Git.
-3. Put `BUNGIE_API_KEY`, `BUNGIE_CLIENT_ID`, and `BUNGIE_CLIENT_SECRET` in the runtime folder's `.env`.
-4. Run `node src/cli.js doctor --home <runtime folder>` and fix what it reports.
-5. Run `node src/cli.js auth --home <runtime folder>` to sign in (paste-the-code).
-6. Run `node src/cli.js register --home <runtime folder>` to add JULIET to Claude's config (a backup is made), then fully quit Claude (Cmd+Q) and reopen it.
+The full walkthrough, including creating the Bungie application, is in [docs/SETUP.md](docs/SETUP.md). You can also give it to Claude and ask it to guide you. In short:
+
+1. Clone this repo outside any synced drive: `git clone https://github.com/HaZMaTiC/destiny-juliet`.
+2. Put `BUNGIE_API_KEY`, `BUNGIE_CLIENT_ID`, and `BUNGIE_CLIENT_SECRET` in `~/.destiny-juliet/.env`. That runtime folder holds secrets, tokens, caches, and DIM state, and never goes in Git. Use `--home <folder>` on the commands below, or set `JULIET_HOME`, to keep it elsewhere.
+3. Run `node src/cli.js doctor` and fix what it reports.
+4. Run `node src/cli.js auth` to sign in (paste-the-code).
+5. Run `node src/cli.js register` to add JULIET to Claude's config (a backup is made), then fully quit Claude (Cmd+Q) and reopen it.
 
 ## Update
 
@@ -27,7 +28,7 @@ Releases are tagged (`v0.1.0` and so on). Use `git checkout <tag>` to stay on a 
 ## Layout
 
 - `src/mcp`: protocol loop and argument validator. `src/tools`: tool groups. `src/lib`: shared helpers. `src/schemas`: frozen tool and prompt schemas (`tools.json`, `prompts.json`) and extension tool schemas (`extensions.json`).
-- `docs/`: a simple page (`docs/index.html`, open it in a browser) with the install guide and a tool reference. Rebuild it with `node docs/build.mjs` after changing tool schemas; a test checks it is current.
+- `docs/`: `SETUP.md` (the step-by-step setup guide) and a simple page (`docs/index.html`, open it in a browser) with that guide and a tool reference. Rebuild the page with `node docs/build.mjs` after changing tool schemas or `SETUP.md`; a test checks it is current. `CLAUDE.md` in the repo root tells Claude how to help with setup and development.
 - `contract/`: the tool contract captured from the server JULIET replaced, kept as a record and used by the tests.
 - `leaderboard-data/` (not in the repo): optional World's First leaderboard files for the leaderboard tools. Put them in `<runtime folder>/leaderboard-data` or set `JULIET_LEADERBOARD_DIR`. Live leaderboards use RaidHub when configured.
 - `test/`: tests on Node's own runner.
