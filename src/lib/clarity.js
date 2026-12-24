@@ -9,7 +9,7 @@ import path from 'node:path';
 const BASE = 'https://raw.githubusercontent.com/Database-Clarity/Live-Clarity-Database/live/';
 // The data file is about 2 MB; 60 seconds covers a slow connection without hanging a tool call.
 const TIMEOUT_MS = 60_000;
-export const CLARITY_CREDIT = 'Source: Clarity (https://d2clarity.com), community-verified tooltips. External data, shown unmodified. Tooltip feedback: Clarity Discord (linked on d2clarity.com).';
+export const CLARITY_CREDIT = 'Source: Clarity (https://d2clarity.com), community-verified tooltips. External data from Clarity, not from the J.U.L.I.E.T. maintainers, shown unmodified. Tooltip feedback: https://d2clarity.com/discord. Support Clarity: https://url.d2clarity.com/ko-fi';
 export class ClarityService {
     db = null;
     version = null;

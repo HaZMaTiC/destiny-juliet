@@ -42,7 +42,7 @@ Releases are tagged (`v0.1.0` and so on). Use `git checkout <tag>` to stay on a 
 
 ## Credits
 
-Perk and mod descriptions come from [Clarity](https://d2clarity.com), the community-verified Destiny 2 tooltip database ([Database-Clarity](https://github.com/Database-Clarity/Live-Clarity-Database)). JULIET downloads it on each user's machine, shows it unmodified, and credits Clarity in the tool output. Support Clarity at its website.
+Perk and mod descriptions come from [Clarity](https://d2clarity.com), the community-verified Destiny 2 tooltip database ([Database-Clarity](https://github.com/Database-Clarity/Live-Clarity-Database)). The data is Clarity's, not this project's. JULIET downloads it on each user's machine, shows it unmodified, and credits Clarity in the tool output. Send tooltip feedback to [Clarity's Discord](https://d2clarity.com/discord), and consider [supporting Clarity](https://url.d2clarity.com/ko-fi).
 
 ## License
 
