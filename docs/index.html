@@ -27,7 +27,7 @@ td:first-child{white-space:nowrap;width:1%}.args{margin-top:.3rem;color:var(--mu
 
 <h2>Install</h2>
 <ol>
-<li>Clone the repo to a folder outside any synced drive.</li>
+<li>Clone the repo to a folder outside any synced drive:<pre><code>git clone https://github.com/HaZMaTiC/destiny-juliet</code></pre></li>
 <li>Make a separate runtime folder, for example <code>~/Developer/destiny-juliet</code>. It holds <code>.env</code>, tokens, caches, and DIM state, and never goes in Git.</li>
 <li>Put <code>BUNGIE_API_KEY</code>, <code>BUNGIE_CLIENT_ID</code>, and <code>BUNGIE_CLIENT_SECRET</code> in that folder's <code>.env</code>.</li>
 <li>Check the machine:<pre><code>node src/cli.js doctor --home ~/Developer/destiny-juliet</code></pre></li>

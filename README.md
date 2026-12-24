@@ -9,7 +9,7 @@ Joint Universal Lore, Intelligence, and Encryption Terminal. A local MCP server 
 
 ## Install
 
-1. Clone this repo to a folder outside any synced drive.
+1. Clone this repo to a folder outside any synced drive: `git clone https://github.com/HaZMaTiC/destiny-juliet`.
 2. Make a separate runtime folder for secrets and state (for example `~/Developer/destiny-juliet`). It holds `.env`, tokens, caches, and DIM state, and never goes in Git.
 3. Put `BUNGIE_API_KEY`, `BUNGIE_CLIENT_ID`, and `BUNGIE_CLIENT_SECRET` in the runtime folder's `.env`.
 4. Run `node src/cli.js doctor --home <runtime folder>` and fix what it reports.
