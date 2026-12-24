@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 // Commands: auth, doctor, register, unregister. Usage: node src/cli.js <command> [--home DIR] [--config FILE] [--dry-run]
+import fs from 'node:fs';
 import path from 'node:path';
-import { loadEnvFile } from './env.js';
+import { loadEnvFile, parseEnv } from './env.js';
 import { resolveHome } from './config.js';
 import { BungieOAuth } from './auth/oauth.js';
 import { runSignIn, DEFAULT_REDIRECT } from './auth/signin.js';
 import { runDoctor, formatDoctor, ENTRY_FILE } from './doctor.js';
 import { registerServer, unregisterServer, buildEntry, defaultConfigPath } from './claude-config.js';
+import { runSetup, promptHidden, askLine, openUrl } from './setup.js';
 
 function parseArgs(argv) {
   const opts = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--dry-run') opts.dryRun = true;
+    else if (a === '--replace') opts.replace = true;
     else if (a === '--home' || a === '--config') opts[a.slice(2)] = argv[++i];
     else if (a === '--help' || a === '-h') opts.help = true;
     else opts._.push(a);
@@ -21,11 +24,12 @@ function parseArgs(argv) {
 }
 
 const HELP = `J.U.L.I.E.T. commands
+  setup         guided first-time setup: keys, check, sign-in, and Claude registration
   auth          sign in to Bungie (paste-the-code)
   doctor        check this machine and say what to fix
   register      add JULIET to Claude's config (backs it up first)
   unregister    remove JULIET from Claude's config
-Options: --home <runtime folder>   --config <Claude config file>   --dry-run
+Options: --home <runtime folder>   --config <Claude config file>   --dry-run   --replace (setup: enter the keys again)
 Runtime folder: --home, else JULIET_HOME, else ~/Developer/destiny-juliet`;
 
 export async function main(argv, { out = (s) => process.stdout.write(s + '\n'), err = (s) => process.stderr.write(s + '\n') } = {}) {
@@ -37,6 +41,25 @@ export async function main(argv, { out = (s) => process.stdout.write(s + '\n'), 
   const home = resolveHome(env);
   loadEnvFile(path.join(home, '.env'), env);
   try {
+    if (cmd === 'setup') {
+      const configFile = opts.config || defaultConfigPath();
+      const freshEnv = () => ({ ...env, ...parseEnv(fs.readFileSync(path.join(home, '.env'), 'utf8')) });
+      return await runSetup({
+        home, replace: opts.replace, out,
+        deps: {
+          doctor: () => runDoctor({ home, configFile }),
+          formatDoctor,
+          signIn: async () => {
+            const e = freshEnv();
+            const oauth = new BungieOAuth({ clientId: e.BUNGIE_CLIENT_ID, clientSecret: e.BUNGIE_CLIENT_SECRET, tokenFile: e.JULIET_TOKEN_FILE || path.join(home, 'tokens.json') });
+            const t = await runSignIn(oauth, { redirect: e.BUNGIE_REDIRECT_URL || DEFAULT_REDIRECT });
+            out(`\nSigned in as Bungie.net member ${t.membership_id}.`);
+          },
+          register: async () => registerServer({ file: configFile, entry: buildEntry({ entryFile: ENTRY_FILE, home }), dryRun: opts.dryRun }),
+          ask: askLine, askHidden: promptHidden, open: openUrl,
+        },
+      });
+    }
     if (cmd === 'auth') {
       const { BUNGIE_CLIENT_ID: id, BUNGIE_CLIENT_SECRET: secret } = env;
       if (!id || !secret) throw new Error(`Missing BUNGIE_CLIENT_ID or BUNGIE_CLIENT_SECRET. Add them to ${path.join(home, '.env')}.`);
