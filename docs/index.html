@@ -46,9 +46,9 @@ cd destiny-juliet</code></pre>
 <p>The sign-in lasts a limited time. <code>node src/cli.js doctor</code> shows how many days are left. Run <code>node src/cli.js auth</code> again when it expires, then restart Claude.</p>
 <h2>Step 3: Try it</h2>
 <p>In a new chat in Claude Desktop, ask: "Use JULIET to show which Bungie account I am signed in as." Allow the tool if Claude asks. Then try: "What is my main character wearing?"</p>
-<h2>Step 4: Add the Destiny 2 skill and a notes folder</h2>
+<h2>Step 4: Add the Destiny 2 skill and a reference folder</h2>
 <p>The <code>destiny-2</code> skill teaches Claude the game and how to use JULIET's tools. It is provided separately from this repository, as a <code>destiny-2.skill</code> file from whoever set this up for you. Add it in Claude's settings under skills.</p>
-<p>Create a folder for your Destiny 2 notes, for example <code>~/Documents/Destiny 2</code>, and add it to Claude Desktop with its Add folder button. On first use, Claude asks for your Bungie name and creates your player file there, in a hidden <code>.claude</code> folder. It holds your gear, goals, and preferences, and stays on your Mac.</p>
+<p>Create a Destiny 2 reference folder for your notes, for example <code>~/Documents/Destiny 2</code>, and add it to Claude Desktop with its Add folder button. On first use, Claude asks for your Bungie name and creates your player file there, in a hidden <code>.claude</code> folder. It holds your gear, goals, and preferences, and stays on your Mac.</p>
 <h2>Updating</h2>
 <pre><code>cd "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Developer/destiny-juliet"
 git pull

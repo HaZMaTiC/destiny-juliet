@@ -70,11 +70,11 @@ The sign-in lasts a limited time. `node src/cli.js doctor` shows how many days a
 
 In a new chat in Claude Desktop, ask: "Use JULIET to show which Bungie account I am signed in as." Allow the tool if Claude asks. Then try: "What is my main character wearing?"
 
-## Step 4: Add the Destiny 2 skill and a notes folder
+## Step 4: Add the Destiny 2 skill and a reference folder
 
 The `destiny-2` skill teaches Claude the game and how to use JULIET's tools. It is provided separately from this repository, as a `destiny-2.skill` file from whoever set this up for you. Add it in Claude's settings under skills.
 
-Create a folder for your Destiny 2 notes, for example `~/Documents/Destiny 2`, and add it to Claude Desktop with its Add folder button. On first use, Claude asks for your Bungie name and creates your player file there, in a hidden `.claude` folder. It holds your gear, goals, and preferences, and stays on your Mac.
+Create a Destiny 2 reference folder for your notes, for example `~/Documents/Destiny 2`, and add it to Claude Desktop with its Add folder button. On first use, Claude asks for your Bungie name and creates your player file there, in a hidden `.claude` folder. It holds your gear, goals, and preferences, and stays on your Mac.
 
 ## Updating
 
