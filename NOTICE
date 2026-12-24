@@ -9,3 +9,7 @@ Destiny and Destiny 2 are trademarks of Bungie, Inc. This project is not affilia
 endorsed by Bungie. It uses the public Bungie.net API with each user's own application key.
 
 The optional leaderboard data files are not part of this repository.
+
+Perk and mod descriptions are fetched at run time from the Clarity database
+(https://d2clarity.com, https://github.com/Database-Clarity/Live-Clarity-Database).
+Clarity's data is not part of this repository and is shown unmodified.
