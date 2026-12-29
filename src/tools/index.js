@@ -22,6 +22,8 @@ import { registerDimTools } from './dim-tools.js';
 import { registerOptimizerTools } from './optimizer-tools.js';
 import { registerProgressTools } from './progress-tools.js';
 import { ProgressDefs } from '../lib/progress-defs.js';
+import { registerSweepTools } from './sweep-tools.js';
+import { registerPopularityTools } from './popularity-tools.js';
 import { registerLeaderboardTools } from './leaderboard-tools.js';
 import { registerRaidHubTools } from './raidhub-tools.js';
 import { setRaidHubCacheDir } from '../services/raidhub-cache.js';
@@ -73,9 +75,11 @@ export function registerAllTools(server, { bungie, manifest, oauth = null, confi
   registerWeaponRefTools(legacy, new WeaponRefService(apiKey, cache), exportDir);
   registerArtifactTools(legacy, inventory, defs);
   registerDimTools(legacy, new DimService(oauth, apiKey, inventory, path.join(config.home, 'dim')));
-  // Extension tools (beyond the frozen 67), read-only.
+  // Extension tools (beyond the frozen 67). armor_sweep is the only one that writes (Ghost mods, previews by default).
   registerProgressTools(legacy, inventory, new ProgressDefs(apiKey, cache));
   registerOptimizerTools(legacy, inventory, defs);
+  registerSweepTools(server, oauth, apiKey, inventory, defs, sockets, path.join(config.home, 'sweep'), exportDir || path.join(config.home, 'exports'));
+  registerPopularityTools(server, oauth, apiKey, defs, path.join(config.home, 'popularity'), exportDir || path.join(config.home, 'exports'));
   // Warm the wish list in the background. The tool loads it on demand if this fails.
   wishlist.get().catch(() => {});
 }

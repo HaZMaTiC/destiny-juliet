@@ -11,7 +11,7 @@ const frozen = read('tools.json');
 const ext = read('extensions.json');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const WRITES = new Set(['equip_items', 'equip_loadout', 'transfer_items', 'set_sockets', 'set_perks', 'set_lock', 'snapshot_loadout', 'rename_loadout', 'clear_loadout', 'pull_from_postmaster', 'set_dim']);
+const WRITES = new Set(['equip_items', 'equip_loadout', 'transfer_items', 'set_sockets', 'set_perks', 'set_lock', 'snapshot_loadout', 'rename_loadout', 'clear_loadout', 'pull_from_postmaster', 'set_dim', 'armor_sweep']);
 const row = (name, t, kind) => {
   const props = Object.keys(t.inputSchema?.properties ?? {});
   const tag = WRITES.has(name) ? 'write' : kind === 'ext' ? 'extension' : 'read';

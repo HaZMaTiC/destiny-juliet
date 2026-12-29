@@ -184,5 +184,88 @@
         "character"
       ]
     }
+  },
+  "armor_sweep": {
+    "description": "Ghost Armorer vendor sweep, run in the background: swaps every Armorer mod onto each character's Ghost, records Tier 5 vendor armor rolls to a CSV in exports, and restores the original mods. action start previews unless dryRun is false; then poll with status. stop ends early; restore puts the original mods back. Keep the characters in orbit, a social space, or offline. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "start",
+            "status",
+            "stop",
+            "restore"
+          ],
+          "description": "Default status"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Default true; set false to start for real"
+        },
+        "fresh": {
+          "type": "boolean",
+          "description": "Ignore an unfinished run and start over"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "get_equipped_perks": {
+    "description": "Weapons and selected perks a player has equipped on each character, from public profile data. Read-only. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "membershipType": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "1=Xbox, 2=PS, 3=Steam, 6=Epic"
+        },
+        "membershipId": {
+          "type": "string",
+          "description": "Destiny membership ID"
+        }
+      },
+      "required": [
+        "membershipType",
+        "membershipId"
+      ]
+    }
+  },
+  "popularity_sample": {
+    "description": "Sample players from random recent raid and dungeon reports and count the weapon perks they use. Runs in the background; progress is saved and resumable. Stores only counts and hashed player keys. action: start, status, stop, report (needs weapon), or top (most-used weapons). report and top read the collector's published summary when present. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "start",
+            "status",
+            "stop",
+            "report", "top"
+          ]
+        },
+        "players": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "description": "Player target, default 2000"
+        },
+        "newestActivityId": {
+          "type": "string",
+          "description": "Recent activity instance id, needed on the first run"
+        },
+        "weapon": {
+          "type": "string",
+          "description": "Part of a weapon name, for report"
+        }
+      }
+    }
   }
 }

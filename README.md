@@ -1,6 +1,6 @@
 # J.U.L.I.E.T.
 
-Joint Universal Lore, Intelligence, and Encryption Terminal. A local MCP server for Destiny 2 that talks straight to the Bungie.net API, with zero third-party packages. It serves 67 tools in a frozen contract plus read-only extension tools (triumphs, checklists, milestones, and an armor optimizer).
+Joint Universal Lore, Intelligence, and Encryption Terminal. A local MCP server for Destiny 2 that talks straight to the Bungie.net API, with zero third-party packages. It serves 67 tools in a frozen contract plus extension tools (triumphs, checklists, milestones, an armor optimizer, and a Ghost Armorer vendor sweep).
 
 ## Requirements
 

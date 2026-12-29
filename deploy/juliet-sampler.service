@@ -1,0 +1,15 @@
+# Copy to /etc/systemd/system/, then: sudo systemctl enable --now juliet-sampler
+[Unit]
+Description=JULIET popularity sampler
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/destiny-juliet
+ExecStart=/usr/bin/node src/sampler.js run
+Restart=on-failure
+RestartSec=300
+
+[Install]
+WantedBy=multi-user.target

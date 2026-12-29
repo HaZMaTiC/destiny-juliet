@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+// Standalone popularity sampler for a server. Needs only BUNGIE_API_KEY (no sign-in).
+//   node src/sampler.js run    [--players N] [--newest ACTIVITY_ID] [--publish FILE]   (--newest only on the first run)
+//   node src/sampler.js publish <file>   (counts only; run --publish does this hourly)
+//   node src/sampler.js report <weapon name> | top | status | backup <file>
+// Data folder: --data DIR, else JULIET_DATA, else ~/juliet-data. The key is read from the environment or DATA/.env.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { loadEnvFile } from './env.js';
+import { DefsCache } from './lib/defs.js';
+import { equippedWeapons } from './tools/popularity-tools.js';
+import { itemName } from './lib/common.js';
+import { killRanking, killRows, newState, runSample } from './lib/popularity.js';
+import { openSampleDb } from './lib/sample-db.js';
+
+const args = process.argv.slice(2);
+const flag = (name) => {
+  const i = args.indexOf(name);
+  return i < 0 ? undefined : args.splice(i, 2)[1];
+};
+const dir = flag('--data') ?? process.env.JULIET_DATA ?? path.join(os.homedir(), 'juliet-data');
+const players = Number(flag('--players') ?? 1000000);
+const newest = flag('--newest');
+const publishTo = flag('--publish');
+const [command = 'status', ...rest] = args;
+
+fs.mkdirSync(dir, { recursive: true });
+const db = openSampleDb(path.join(dir, 'samples.db'));
+const print = (x) => console.log(JSON.stringify(x, null, 1));
+
+if (command === 'status') print(db.loadState() ?? 'No sample yet.');
+else if (command === 'report') print(db.report(rest.join(' ')));
+else if (command === 'top') print(db.mostUsed());
+else if (command === 'kills') print(killRanking({ kills: db.killTotals() }, rest.join(' ')));
+else if (command === 'publish') db.publish(path.resolve(rest[0]));
+else if (command === 'backup') db.backup(path.resolve(rest[0]));
+else if (command === 'run') await run();
+else {
+  console.error('Commands: run, status, report <weapon>, top, kills [weapon], publish <file>, backup <file>');
+  process.exitCode = 1;
+}
+
+async function run() {
+  loadEnvFile(path.join(dir, '.env'));
+  const apiKey = process.env.BUNGIE_API_KEY;
+  if (!apiKey) throw new Error(`BUNGIE_API_KEY is not set (put it in ${path.join(dir, '.env')})`);
+  let state = db.loadState();
+  if (!state) {
+    if (!/^\d+$/.test(newest ?? '')) throw new Error('The first run needs --newest <recent activity instance id>.');
+    state = newState(newest, players, 2000000);
+  }
+  state.target = players;
+  state.seen = db.keys();
+
+  const get = async (endpoint) => {
+    const res = await fetch(`https://www.bungie.net/Platform${endpoint}`, { headers: { 'X-API-Key': apiKey }, signal: AbortSignal.timeout(30000) });
+    const body = await res.json();
+    if (body.ErrorCode !== 1) throw new Error(`Bungie API error ${body.ErrorCode} ${body.ErrorStatus}`);
+    return body.Response;
+  };
+  const d = await new DefsCache(apiKey, path.join(dir, 'cache')).get();
+
+  let stop = false;
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => (stop = true));
+  // A failed publish is logged and never stops the collection.
+  const publish = () => {
+    if (!publishTo) return;
+    try {
+      db.publish(path.resolve(publishTo));
+    } catch (err) {
+      console.error(`Publish failed: ${err.message}`);
+    }
+  };
+  const timer = setInterval(publish, 3600000);
+  setTimeout(publish, 120000).unref();
+  const outcome = await runSample({
+    state,
+    keepSeen: false,
+    // Walk back one activity at a time from the first id, so the run never repeats or runs out.
+    pick: () => (state.cursor = (state.cursor ?? -1) + 1),
+    save: db.saveState,
+    record: db.record,
+    onReport: (id, activity, report) => db.recordKills(id, activity, killRows(report, (hash) => itemName(d, hash))),
+    onHidden: db.hidden,
+    shouldStop: () => stop,
+    getReport: (id) => get(`/Destiny2/Stats/PostGameCarnageReport/${id}/`),
+    // Errors are thrown, not swallowed, so throttling is never counted as a hidden profile.
+    getWeapons: async (type, id, characterId) =>
+      equippedWeapons(await get(`/Destiny2/${type}/Profile/${id}/?components=205,305`), d).filter((w) => w.characterId === characterId),
+    pause: 100,
+  });
+  clearInterval(timer);
+  publish();
+  console.log(outcome);
+  db.close();
+  if (outcome === 'too many errors') process.exitCode = 1;
+}

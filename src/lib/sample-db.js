@@ -1,0 +1,87 @@
+/** SQLite store for the standalone sampler. Keeps one row per sampled weapon; players are stored only as short hashes. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { addWeapons, weaponReport } from './popularity.js';
+
+export function openSampleDb(file) {
+  const db = new DatabaseSync(file);
+  db.exec(`PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+    CREATE TABLE IF NOT EXISTS players (key TEXT PRIMARY KEY, activity TEXT, seen_at INTEGER);
+    CREATE TABLE IF NOT EXISTS weapons (player TEXT, activity TEXT, slot TEXT, item_hash INTEGER, name TEXT, perks TEXT, traits TEXT);
+    CREATE INDEX IF NOT EXISTS weapons_name ON weapons (name);
+    CREATE TABLE IF NOT EXISTS kills (report TEXT, position INTEGER, item_hash INTEGER, activity TEXT, name TEXT, kills INTEGER, precision INTEGER, completed INTEGER,
+      PRIMARY KEY (report, position, item_hash)) WITHOUT ROWID;`);
+  // Added after the first kills were collected; earlier rows keep NULL.
+  if (!db.prepare('PRAGMA table_info(kills)').all().some((c) => c.name === 'seconds')) db.exec('ALTER TABLE kills ADD COLUMN seconds INTEGER');
+  const addPlayer = db.prepare('INSERT OR IGNORE INTO players VALUES (?, ?, ?)');
+  const addRow = db.prepare('INSERT INTO weapons VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const setMeta = db.prepare('INSERT OR REPLACE INTO meta VALUES (?, ?)');
+  const addKill = db.prepare('INSERT OR IGNORE INTO kills (report, position, item_hash, activity, name, kills, precision, completed, seconds) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  const killTotals = () => {
+    const out = {};
+    for (const r of db.prepare('SELECT activity, name AS weapon, COUNT(*) AS uses, SUM(kills) AS kills, SUM(precision) AS precision FROM kills GROUP BY activity, name').all()) {
+      const { activity, ...row } = r;
+      (out[activity] ??= []).push(row);
+    }
+    return out;
+  };
+  const now = () => Math.floor(Date.now() / 1000);
+
+  return {
+    keys: () => db.prepare('SELECT key FROM players').all().map((r) => r.key),
+    loadState() {
+      const row = db.prepare("SELECT value FROM meta WHERE key = 'state'").get();
+      return row ? JSON.parse(row.value) : null;
+    },
+    saveState(state) {
+      const { seen, weapons, ...counters } = state;
+      setMeta.run('state', JSON.stringify(counters));
+    },
+    /** One player and all their weapons are written together or not at all. */
+    record(key, activity, weapons) {
+      db.exec('BEGIN');
+      try {
+        addPlayer.run(key, activity, now());
+        for (const w of weapons) addRow.run(key, activity, w.slot, w.itemHash, w.weapon, JSON.stringify(w.perks), JSON.stringify(w.traits));
+        db.exec('COMMIT');
+      } catch (err) {
+        db.exec('ROLLBACK');
+        throw err;
+      }
+    },
+    /** Rows are keyed by report, so reading a report again after a restart adds nothing. */
+    recordKills(report, activity, rows) {
+      db.exec('BEGIN');
+      try {
+        for (const r of rows) addKill.run(report, r.position, r.itemHash, activity, r.weapon, r.kills, r.precision, r.completed, r.seconds);
+        db.exec('COMMIT');
+      } catch (err) {
+        db.exec('ROLLBACK');
+        throw err;
+      }
+    },
+    killTotals,
+    hidden: (key, activity) => addPlayer.run(key, activity, now()),
+    report(query, top) {
+      const state = { weapons: {} };
+      const rows = db.prepare('SELECT activity, name, perks, traits FROM weapons WHERE instr(lower(name), lower(?)) > 0').iterate(query);
+      for (const r of rows) addWeapons(state, r.activity, [{ weapon: r.name, perks: JSON.parse(r.perks), traits: JSON.parse(r.traits) }]);
+      return weaponReport(state, query, top);
+    },
+    mostUsed: (limit = 25) =>
+      db.prepare('SELECT activity, name, COUNT(DISTINCT player) AS players FROM weapons GROUP BY activity, name ORDER BY players DESC LIMIT ?').all(limit).map((r) => ({ ...r })),
+    /** Writes counts only (no player keys) for another machine to read. */
+    publish(dest) {
+      const summary = { generatedAt: new Date().toISOString(), players: this.loadState()?.players ?? 0, weapons: {}, kills: killTotals() };
+      for (const r of db.prepare('SELECT activity, name, perks, traits FROM weapons').iterate())
+        addWeapons(summary, r.activity, [{ weapon: r.name, perks: JSON.parse(r.perks), traits: JSON.parse(r.traits) }]);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(`${dest}.tmp`, JSON.stringify(summary));
+      fs.renameSync(`${dest}.tmp`, dest);
+    },
+    backup: (dest) => db.prepare('VACUUM INTO ?').run(dest),
+    close: () => db.close(),
+  };
+}
