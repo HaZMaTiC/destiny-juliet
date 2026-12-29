@@ -16,4 +16,8 @@ test('ranks by share of the player\'s own kills within slot and ammo, past a min
   assert.deepEqual(ranked['raid: Kinetic Primary'].map((r) => r.weapon), ['W1', 'W2']);
   assert.equal(ranked['raid: Power Heavy'][0].rank, '1 of 1');
   assert.deepEqual(rankEffective(agg, defs, { minUses: 30 }), {});
+  const reissue = agg.map((r) => (r.itemHash === 2 ? { ...r, weapon: 'W1' } : r));
+  const [only, ...others] = rankEffective(reissue, defs, { minUses: 1 })['raid: Kinetic Primary'];
+  assert.equal(others.length, 0);
+  assert.equal(only.uses, 3);
 });

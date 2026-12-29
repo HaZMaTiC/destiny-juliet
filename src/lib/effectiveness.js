@@ -34,17 +34,29 @@ export function aggregateRuns(rows) {
     run.push(r);
   }
   close();
-  return [...totals.values()].map(({ share, kills, seconds, ...e }) => ({ ...e, shareOfOwnKills: share / e.uses, killsPerMinute: (60 * kills) / seconds }));
+  return [...totals.values()].map(({ share, ...e }) => ({ ...e, shareOfOwnKills: share / e.uses, killsPerMinute: (60 * e.kills) / e.seconds }));
 }
 
 /** Ranks weapons only against others with the same activity, slot, and ammo type, and only past a minimum number of uses. */
 export function rankEffective(rows, weaponDefs, { query = '', minUses = 30, limit = 10 } = {}) {
-  const groups = {};
+  // Reissued versions share a name but not an item hash, so they are combined here.
+  const merged = {};
   for (const r of rows) {
     const def = weaponDefs[String(r.itemHash)];
-    if (!def || r.uses < minUses) continue;
+    if (!def) continue;
     const group = `${r.activity}: ${SLOT[def.b] ?? 'Other'} ${AMMO[def.a] ?? 'Other'}`;
-    (groups[group] ??= []).push(r);
+    const e = ((merged[group] ??= {})[r.weapon] ??= { weapon: r.weapon, uses: 0, share: 0, kills: 0, seconds: 0 });
+    e.uses += r.uses;
+    e.share += r.shareOfOwnKills * r.uses;
+    e.kills += r.kills ?? 0;
+    e.seconds += r.seconds ?? 0;
+  }
+  const groups = {};
+  for (const [group, byName] of Object.entries(merged)) {
+    const list = Object.values(byName)
+      .filter((e) => e.uses >= minUses)
+      .map((e) => ({ weapon: e.weapon, uses: e.uses, shareOfOwnKills: e.share / e.uses, killsPerMinute: e.seconds ? (60 * e.kills) / e.seconds : 0 }));
+    if (list.length) groups[group] = list;
   }
   const q = query.toLowerCase();
   const out = {};
