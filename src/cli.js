@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadEnvFile, parseEnv } from './env.js';
-import { resolveHome } from './config.js';
+import { defaultHome, resolveHome } from './config.js';
 import { BungieOAuth } from './auth/oauth.js';
 import { runSignIn, DEFAULT_REDIRECT } from './auth/signin.js';
 import { runDoctor, formatDoctor, ENTRY_FILE } from './doctor.js';
@@ -30,7 +30,7 @@ const HELP = `J.U.L.I.E.T. commands
   register      add JULIET to Claude's config (backs it up first)
   unregister    remove JULIET from Claude's config
 Options: --home <runtime folder>   --config <Claude config file>   --dry-run   --replace (setup: enter the keys again)
-Runtime folder: --home, else JULIET_HOME, else ~/Developer/destiny-juliet`;
+Runtime folder: --home, else JULIET_HOME, else ${defaultHome()}`;
 
 export async function main(argv, { out = (s) => process.stdout.write(s + '\n'), err = (s) => process.stderr.write(s + '\n') } = {}) {
   const opts = parseArgs(argv);

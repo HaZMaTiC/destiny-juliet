@@ -20,7 +20,7 @@ git clone https://github.com/HaZMaTiC/destiny-juliet
 cd destiny-juliet
 ```
 
-This puts the code in a `Developer` folder in your iCloud Drive. macOS may ask whether Terminal can access iCloud Drive. Allow it. Only the code lives here. Your keys go in a separate local folder, `~/Developer/destiny-juliet`, which stays on your Mac, outside iCloud, and never goes into Git.
+This puts the code in a `Developer` folder in your iCloud Drive. macOS may ask whether Terminal can access iCloud Drive. Allow it. Only the code lives here. Your keys go in a separate local folder, `~/Library/Application Support/JULIET`, which stays on your Mac, outside iCloud, and never goes into Git.
 
 ## Step 2: Run the guided setup
 
@@ -32,7 +32,7 @@ It walks you through everything else and can be stopped and run again at any tim
 
 1. Shows the Bungie application form values (below) and opens the Bungie page for you.
 2. Asks you to paste the three values from your application's page. Nothing you paste is shown on screen, and each value is checked for the usual copy mistakes.
-3. Saves them privately in `~/Developer/destiny-juliet/.env`.
+3. Saves them privately in `~/Library/Application Support/JULIET/.env`.
 4. Checks the setup and asks Bungie whether the API key works.
 5. Opens Bungie's approval page for the sign-in. Approve, then paste the address it ends on, as described in "Signing in" below.
 6. Adds JULIET to Claude Desktop's config, after making a backup.
@@ -99,9 +99,9 @@ node src/cli.js register
 `doctor` checks the setup and says what to fix. `auth` signs in to Bungie. `register` adds JULIET to Claude's config. For the keys, create the file and open it in TextEdit:
 
 ```
-mkdir -p ~/Developer/destiny-juliet
-touch ~/Developer/destiny-juliet/.env && chmod 600 ~/Developer/destiny-juliet/.env
-open -e ~/Developer/destiny-juliet/.env
+mkdir -p "$HOME/Library/Application Support/JULIET"
+touch "$HOME/Library/Application Support/JULIET/.env" && chmod 600 "$HOME/Library/Application Support/JULIET/.env"
+open -e "$HOME/Library/Application Support/JULIET/.env"
 ```
 
 Type these three lines with your own values, with no quotes and no spaces around the `=`, then save and close:
@@ -119,7 +119,7 @@ BUNGIE_CLIENT_SECRET=paste-your-client-secret
 - **Sign-in fails after you paste the address:** check that the application's OAuth Client Type is Confidential, then run `node src/cli.js setup --replace` to enter the keys again.
 - **"The state in that address does not match":** run `node src/cli.js auth` again and paste the address from that same run.
 - **JULIET's tools are missing in Claude:** quit with Cmd+Q, reopen, and run `node src/cli.js doctor`. If it reports that JULIET is not registered, run `node src/cli.js register`.
-- **`doctor` says `.env` is not private:** run `chmod 600 ~/Developer/destiny-juliet/.env`.
+- **`doctor` says `.env` is not private:** run `chmod 600 "$HOME/Library/Application Support/JULIET/.env"`.
 - **A command says a file is missing or empty:** iCloud may not have downloaded it. In Finder, right-click the `destiny-juliet` code folder in iCloud Drive and choose Keep Downloaded.
 - **`node` is not found:** install Node from https://nodejs.org and open a new Terminal window.
 - **Gear changes fail with a character error:** the character must be in orbit, in a social space, or offline.

@@ -15,10 +15,17 @@ const num = (env, key, def, min, max) => {
 /** The folder this code lives in (the project root). Exports land in <root>/exports unless JULIET_EXPORT_DIR says otherwise. */
 export const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Runtime folder: JULIET_HOME if set, else ~/Developer/destiny-juliet. Holds .env, tokens, caches, backups. */
+/** The per-user data folder each system expects. */
+export function defaultHome(env = process.env, platform = process.platform) {
+  if (platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support', 'JULIET');
+  if (platform === 'win32') return path.join(env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'JULIET');
+  return path.join(env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'juliet');
+}
+
+/** Runtime folder: JULIET_HOME if set, else defaultHome(). Holds .env, tokens, caches, backups. */
 export function resolveHome(env = process.env) {
   const h = env.JULIET_HOME && env.JULIET_HOME.trim();
-  return path.resolve(h ? h.replace(/^~(?=$|\/)/, os.homedir()) : path.join(os.homedir(), 'Developer', 'destiny-juliet'));
+  return path.resolve(h ? h.replace(/^~(?=$|\/)/, os.homedir()) : defaultHome(env));
 }
 
 export function loadConfig(env = process.env) {

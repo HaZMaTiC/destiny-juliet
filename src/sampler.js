@@ -3,11 +3,11 @@
 //   node src/sampler.js run    [--players N] [--newest ACTIVITY_ID] [--publish FILE] [--mirror DIR]   (--newest only on the first run)
 //   node src/sampler.js publish <file>   (counts only; run --publish does this hourly)
 //   node src/sampler.js report <weapon name> | top | status | backup <file>
-// Data folder: --data DIR, else JULIET_DATA, else ~/Developer/destiny-juliet/data. The key is read from the environment or DATA/.env.
+// Data folder: --data DIR, else JULIET_DATA, else <JULIET home>/data. The key is read from the environment or DATA/.env.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { loadEnvFile } from './env.js';
+import { resolveHome } from './config.js';
 import { DefsCache } from './lib/defs.js';
 import { equippedWeapons } from './tools/popularity-tools.js';
 import { itemName } from './lib/common.js';
@@ -20,7 +20,7 @@ const flag = (name) => {
   const i = args.indexOf(name);
   return i < 0 ? undefined : args.splice(i, 2)[1];
 };
-const dir = flag('--data') ?? process.env.JULIET_DATA ?? path.join(os.homedir(), 'Developer', 'destiny-juliet', 'data');
+const dir = flag('--data') ?? process.env.JULIET_DATA ?? path.join(resolveHome(), 'data');
 const players = Number(flag('--players') ?? 1000000);
 const newest = flag('--newest');
 const publishTo = flag('--publish');

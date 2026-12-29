@@ -89,3 +89,9 @@ test('exports default to the code folder, and honor JULIET_EXPORT_DIR', () => {
   assert.equal(loadConfig({ ...base }).exportDir, path.join(CODE_ROOT, 'exports'));
   assert.equal(loadConfig({ ...base, JULIET_EXPORT_DIR: '/new/place' }).exportDir, '/new/place');
 });
+
+test('the default home is the per-user data folder for each system', async () => {
+  const { defaultHome } = await import('../src/config.js');
+  assert.match(defaultHome({}, 'darwin'), /Library\/Application Support\/JULIET$/);
+  assert.match(defaultHome({}, 'linux'), /\.local\/share\/juliet$/);
+});

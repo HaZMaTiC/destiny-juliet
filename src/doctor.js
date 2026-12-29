@@ -22,7 +22,7 @@ export async function runDoctor({ home, configFile = defaultConfigPath(), fetchI
     homeOk = true;
   } catch { /* reported below */ }
   add(homeOk, 'Runtime folder is writable', home, `Create ${home} or pass --home <folder>.`);
-  if (/Mobile Documents|CloudDocs|iCloud/i.test(home)) add(false, 'Runtime folder is outside iCloud', home, 'Keep secrets, tokens, and caches off iCloud. Use a local folder such as ~/Developer/destiny-juliet.');
+  if (/Mobile Documents|CloudDocs|iCloud/i.test(home)) add(false, 'Runtime folder is outside iCloud', home, 'Keep secrets, tokens, and caches off iCloud. Use a local folder such as ~/Library/Application Support/JULIET.');
 
   let env = {};
   const envFile = path.join(home, '.env');
