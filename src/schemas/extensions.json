@@ -237,7 +237,7 @@
     }
   },
   "popularity_sample": {
-    "description": "Sample players from random recent raid and dungeon reports and count the weapon perks they use. Runs in the background; progress is saved and resumable. Stores only counts and hashed player keys. action: start, status, stop, report (needs weapon), or top (most-used weapons). report and top read the collector's published summary when present. Requires sign-in.",
+    "description": "Sample players from random recent raid and dungeon reports and count the weapon perks they use. Runs in the background; progress is saved and resumable. Stores only counts and hashed player keys. action: start, status, stop, report (needs weapon), top (most-used weapons), or effective (add-clear ranking within slot and ammo type; optional weapon). report and top read the collector's published summary when present. Requires sign-in.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -248,7 +248,7 @@
             "start",
             "status",
             "stop",
-            "report", "top"
+            "report", "top", "effective"
           ]
         },
         "players": {

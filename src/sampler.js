@@ -11,6 +11,7 @@ import { loadEnvFile } from './env.js';
 import { DefsCache } from './lib/defs.js';
 import { equippedWeapons } from './tools/popularity-tools.js';
 import { itemName } from './lib/common.js';
+import { rankEffective } from './lib/effectiveness.js';
 import { killRanking, killRows, newState, runSample } from './lib/popularity.js';
 import { openSampleDb } from './lib/sample-db.js';
 
@@ -33,11 +34,15 @@ if (command === 'status') print(db.loadState() ?? 'No sample yet.');
 else if (command === 'report') print(db.report(rest.join(' ')));
 else if (command === 'top') print(db.mostUsed());
 else if (command === 'kills') print(killRanking({ kills: db.killTotals() }, rest.join(' ')));
-else if (command === 'publish') db.publish(path.resolve(rest[0]));
+else if (command === 'effective') {
+  loadEnvFile(path.join(dir, '.env'));
+  const d = await new DefsCache(process.env.BUNGIE_API_KEY, path.join(dir, 'cache')).get();
+  print(rankEffective(db.effectiveness(), d.weapons, { query: rest.join(' ') }));
+} else if (command === 'publish') db.publish(path.resolve(rest[0]));
 else if (command === 'backup') db.backup(path.resolve(rest[0]));
 else if (command === 'run') await run();
 else {
-  console.error('Commands: run, status, report <weapon>, top, kills [weapon], publish <file>, backup <file>');
+  console.error('Commands: run, status, report <weapon>, top, kills [weapon], effective [weapon], publish <file>, backup <file>');
   process.exitCode = 1;
 }
 
@@ -72,7 +77,19 @@ async function run() {
       console.error(`Publish failed: ${err.message}`);
     }
   };
-  const timer = setInterval(publish, 3600000);
+  // Checked hourly; a failed backup is logged and never stops the collection.
+  const backup = () => {
+    try {
+      db.dailyBackup(path.join(dir, 'backups'));
+    } catch (err) {
+      console.error(`Backup failed: ${err.message}`);
+    }
+  };
+  const timer = setInterval(() => {
+    publish();
+    backup();
+  }, 3600000);
+  setTimeout(backup, 180000).unref();
   setTimeout(publish, 120000).unref();
   const outcome = await runSample({
     state,

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { authedGet } from '../api/authed.js';
 import { killRanking, mostUsed, newState, runSample, weaponReport } from '../lib/popularity.js';
+import { rankEffective } from '../lib/effectiveness.js';
 import { cleanId, errorResult, itemName, text } from '../lib/common.js';
 
 const SLOTS = { 1498876634: 'Kinetic', 2465295065: 'Energy', 953998645: 'Power' };
@@ -74,6 +75,12 @@ export function registerPopularityTools(server, oauth, apiKey, defs, stateDir, e
       if (action === 'stop') {
         stop = true;
         return text('Stopping. Progress is saved.');
+      }
+      if (action === 'effective') {
+        if (!fs.existsSync(published)) return text('No collector summary yet.');
+        const summary = JSON.parse(fs.readFileSync(published, 'utf8'));
+        const d = await defs.get();
+        return text(JSON.stringify({ generatedAt: summary.generatedAt, note: 'Add clear only, not boss damage. Minimum 30 uses.', results: rankEffective(summary.effectiveness ?? [], d.weapons, { query: weapon ?? '', limit: weapon ? 5 : 3 }) }, null, 1));
       }
       // The always-on collector's summary wins over this machine's own sample for reading results.
       if (action === 'report' || action === 'top') {

@@ -39,5 +39,9 @@ test('stores sampled weapons and reports them without player ids', async () => {
   assert.equal(summary.players, 2);
   assert.equal(summary.weapons.W.dungeon.users, 2);
   assert.ok(!db.keys().some((k) => JSON.stringify(summary).includes(k)));
+  const backups = path.join(path.dirname(file), 'backups');
+  for (const day of ['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04']) assert.equal(db.dailyBackup(backups, 3, day), true);
+  assert.equal(db.dailyBackup(backups, 3, '2026-01-04'), false);
+  assert.deepEqual(fs.readdirSync(backups).sort(), ['samples-2026-01-02.db', 'samples-2026-01-03.db', 'samples-2026-01-04.db']);
   db.close();
 });

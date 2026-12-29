@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { addWeapons, weaponReport } from './popularity.js';
+import { aggregateRuns } from './effectiveness.js';
 
 export function openSampleDb(file) {
   const db = new DatabaseSync(file);
@@ -63,6 +64,7 @@ export function openSampleDb(file) {
       }
     },
     killTotals,
+    effectiveness: () => aggregateRuns(db.prepare('SELECT report, position, item_hash, activity, name, kills, completed, seconds FROM kills ORDER BY report, position').iterate()),
     hidden: (key, activity) => addPlayer.run(key, activity, now()),
     report(query, top) {
       const state = { weapons: {} };
@@ -74,7 +76,7 @@ export function openSampleDb(file) {
       db.prepare('SELECT activity, name, COUNT(DISTINCT player) AS players FROM weapons GROUP BY activity, name ORDER BY players DESC LIMIT ?').all(limit).map((r) => ({ ...r })),
     /** Writes counts only (no player keys) for another machine to read. */
     publish(dest) {
-      const summary = { generatedAt: new Date().toISOString(), players: this.loadState()?.players ?? 0, weapons: {}, kills: killTotals() };
+      const summary = { generatedAt: new Date().toISOString(), players: this.loadState()?.players ?? 0, weapons: {}, kills: killTotals(), effectiveness: this.effectiveness() };
       for (const r of db.prepare('SELECT activity, name, perks, traits FROM weapons').iterate())
         addWeapons(summary, r.activity, [{ weapon: r.name, perks: JSON.parse(r.perks), traits: JSON.parse(r.traits) }]);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -82,6 +84,19 @@ export function openSampleDb(file) {
       fs.renameSync(`${dest}.tmp`, dest);
     },
     backup: (dest) => db.prepare('VACUUM INTO ?').run(dest),
+    /** One dated copy per day, keeping the newest few. Returns false if today's copy already exists. */
+    dailyBackup(dir, keep = 3, day = new Date().toISOString().slice(0, 10)) {
+      fs.mkdirSync(dir, { recursive: true });
+      const dest = path.join(dir, `samples-${day}.db`);
+      if (fs.existsSync(dest)) return false;
+      // Written under a temporary name so a half-finished copy is never mistaken for a backup.
+      fs.rmSync(`${dest}.tmp`, { force: true });
+      this.backup(`${dest}.tmp`);
+      fs.renameSync(`${dest}.tmp`, dest);
+      const old = fs.readdirSync(dir).filter((f) => /^samples-\d{4}-\d{2}-\d{2}\.db$/.test(f)).sort().slice(0, -keep);
+      for (const f of old) fs.rmSync(path.join(dir, f));
+      return true;
+    },
     close: () => db.close(),
   };
 }
