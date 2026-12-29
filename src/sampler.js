@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadEnvFile } from './env.js';
-import { resolveHome } from './config.js';
+import { resolveCache, resolveHome } from './config.js';
 import { DefsCache } from './lib/defs.js';
 import { equippedWeapons } from './tools/popularity-tools.js';
 import { itemName } from './lib/common.js';
@@ -21,6 +21,8 @@ const flag = (name) => {
   return i < 0 ? undefined : args.splice(i, 2)[1];
 };
 const dir = flag('--data') ?? process.env.JULIET_DATA ?? path.join(resolveHome(), 'data');
+// A chosen data folder keeps its cache beside it; the standard one uses the caches folder.
+const cacheDir = dir === path.join(resolveHome(), 'data') && process.platform === 'darwin' ? path.join(path.dirname(resolveCache()), 'collector') : path.join(dir, 'cache');
 const players = Number(flag('--players') ?? 1000000);
 const newest = flag('--newest');
 const publishTo = flag('--publish');
@@ -42,7 +44,7 @@ else if (command === 'top') print(db.mostUsed());
 else if (command === 'kills') print(killRanking({ kills: db.killTotals() }, rest.join(' ')));
 else if (command === 'effective') {
   loadEnvFile(path.join(dir, '.env'));
-  const d = await new DefsCache(process.env.BUNGIE_API_KEY, path.join(dir, 'cache')).get();
+  const d = await new DefsCache(process.env.BUNGIE_API_KEY, cacheDir).get();
   print(rankEffective(db.effectiveness(), d.weapons, { query: rest.join(' ') }));
 } else if (command === 'publish') db.publish(path.resolve(rest[0]));
 else if (command === 'backup') db.backup(path.resolve(rest[0]));
@@ -70,7 +72,7 @@ async function run() {
     if (body.ErrorCode !== 1) throw new Error(`Bungie API error ${body.ErrorCode} ${body.ErrorStatus}`);
     return body.Response;
   };
-  const d = await new DefsCache(apiKey, path.join(dir, 'cache')).get();
+  const d = await new DefsCache(apiKey, cacheDir).get();
 
   let stop = false;
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => (stop = true));

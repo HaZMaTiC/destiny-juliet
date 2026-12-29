@@ -47,7 +47,7 @@ export function registerAllTools(server, { bungie, manifest, oauth = null, confi
   registerDestinyTools(legacy, bungie, manifest);
   if (!config) return;
   const apiKey = config.BUNGIE_API_KEY;
-  const cache = path.join(config.home, 'cache');
+  const cache = config.cacheDir ?? path.join(config.home, 'cache');
   // These need no sign-in.
   registerClarityTools(legacy, new ClarityService(path.join(cache, 'clarity')));
   registerNewsTools(legacy, new NewsService(apiKey));

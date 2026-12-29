@@ -84,9 +84,10 @@ test('cli: register --dry-run changes nothing, unknown command fails, help lists
 });
 
 import { loadConfig, CODE_ROOT } from '../src/config.js';
-test('exports default to the code folder, and honor JULIET_EXPORT_DIR', () => {
+test('exports default to the shared folder, and honor JULIET_EXPORT_DIR', () => {
   const base = { JULIET_HOME: '/tmp/juliet-cfg-test', BUNGIE_API_KEY: 'a'.repeat(32) };
-  assert.equal(loadConfig({ ...base }).exportDir, path.join(CODE_ROOT, 'exports'));
+  assert.equal(loadConfig({ ...base, JULIET_SHARED: '/shared' }).exportDir, path.join('/shared', 'exports'));
+  assert.ok(!loadConfig({ ...base }).exportDir.startsWith(CODE_ROOT));
   assert.equal(loadConfig({ ...base, JULIET_EXPORT_DIR: '/new/place' }).exportDir, '/new/place');
 });
 

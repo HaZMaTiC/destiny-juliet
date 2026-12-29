@@ -14,13 +14,12 @@ This guide takes you from nothing to a working JULIET, including creating your o
 In Terminal:
 
 ```
-ICLOUD="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
-mkdir -p "$ICLOUD/Developer" && cd "$ICLOUD/Developer"
+mkdir -p ~/Developer && cd ~/Developer
 git clone https://github.com/HaZMaTiC/destiny-juliet
 cd destiny-juliet
 ```
 
-This puts the code in a `Developer` folder in your iCloud Drive. macOS may ask whether Terminal can access iCloud Drive. Allow it. Only the code lives here. Your keys go in a separate local folder, `~/Library/Application Support/JULIET`, which stays on your Mac, outside iCloud, and never goes into Git.
+This puts the code in `~/Developer`. Only the code lives there. Your keys go in `~/Library/Application Support/JULIET`, which stays on your Mac and never goes into Git. Exports go to a `JULIET` folder in iCloud Drive if you use iCloud Drive, so you can open them from any of your Macs.
 
 ## Step 2: Run the guided setup
 
@@ -79,7 +78,7 @@ Create a Destiny 2 reference folder for your notes, for example `~/Documents/Des
 ## Updating
 
 ```
-cd "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Developer/destiny-juliet"
+cd ~/Developer/destiny-juliet
 git pull
 node --test
 ```
@@ -120,7 +119,6 @@ BUNGIE_CLIENT_SECRET=paste-your-client-secret
 - **"The state in that address does not match":** run `node src/cli.js auth` again and paste the address from that same run.
 - **JULIET's tools are missing in Claude:** quit with Cmd+Q, reopen, and run `node src/cli.js doctor`. If it reports that JULIET is not registered, run `node src/cli.js register`.
 - **`doctor` says `.env` is not private:** run `chmod 600 "$HOME/Library/Application Support/JULIET/.env"`.
-- **A command says a file is missing or empty:** iCloud may not have downloaded it. In Finder, right-click the `destiny-juliet` code folder in iCloud Drive and choose Keep Downloaded.
 - **`node` is not found:** install Node from https://nodejs.org and open a new Terminal window.
 - **Gear changes fail with a character error:** the character must be in orbit, in a social space, or offline.
 - **A write says "already there" or "slot is empty":** Bungie reads lag writes by one to three minutes. Wait and retry.

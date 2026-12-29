@@ -1,5 +1,6 @@
 // Configuration. Reads the .env in the JULIET home folder.
 // Nothing here is a hardcoded path: the runtime folder comes from JULIET_HOME.
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ const num = (env, key, def, min, max) => {
   return n;
 };
 
-/** The folder this code lives in (the project root). Exports land in <root>/exports unless JULIET_EXPORT_DIR says otherwise. */
+/** The folder this code lives in (the project root). */
 export const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The per-user data folder each system expects. */
@@ -20,6 +21,19 @@ export function defaultHome(env = process.env, platform = process.platform) {
   if (platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support', 'JULIET');
   if (platform === 'win32') return path.join(env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'JULIET');
   return path.join(env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'juliet');
+}
+
+/** Results worth seeing from every Mac: JULIET_SHARED, else iCloud Drive/JULIET when there is one, else the home folder. */
+export function resolveShared(env = process.env, platform = process.platform) {
+  if (env.JULIET_SHARED) return path.resolve(env.JULIET_SHARED.replace(/^~(?=$|\/)/, os.homedir()));
+  const icloud = path.join(os.homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs');
+  return platform === 'darwin' && fs.existsSync(icloud) ? path.join(icloud, 'JULIET') : resolveHome(env);
+}
+
+/** Rebuildable downloads. The Mac caches folder for a standard install, else inside the home folder. */
+export function resolveCache(env = process.env, platform = process.platform) {
+  const home = resolveHome(env);
+  return platform === 'darwin' && home === defaultHome(env, platform) ? path.join(os.homedir(), 'Library', 'Caches', 'JULIET', 'server') : path.join(home, 'cache');
 }
 
 /** Runtime folder: JULIET_HOME if set, else defaultHome(). Holds .env, tokens, caches, backups. */
@@ -41,7 +55,8 @@ export function loadConfig(env = process.env) {
     BUNGIE_CLIENT_ID: env.BUNGIE_CLIENT_ID || undefined,
     BUNGIE_CLIENT_SECRET: env.BUNGIE_CLIENT_SECRET || undefined,
     tokenFile: env.JULIET_TOKEN_FILE || path.join(home, 'tokens.json'),
-    exportDir: env.JULIET_EXPORT_DIR ? path.resolve(env.JULIET_EXPORT_DIR.replace(/^~(?=$|\/)/, os.homedir())) : path.join(CODE_ROOT, 'exports'),
+    exportDir: env.JULIET_EXPORT_DIR ? path.resolve(env.JULIET_EXPORT_DIR.replace(/^~(?=$|\/)/, os.homedir())) : path.join(resolveShared(env), 'exports'),
+    cacheDir: resolveCache(env),
     LOG_LEVEL: level,
     CACHE_TTL_HOURS: num(env, 'CACHE_TTL_HOURS', 24, 1, 168),
     CACHE_MAX_SIZE_MB: num(env, 'CACHE_MAX_SIZE_MB', 100, 50, 500),
