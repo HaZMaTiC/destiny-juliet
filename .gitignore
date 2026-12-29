@@ -5,6 +5,7 @@ tokens.json
 cache/
 dim/
 exports/
+backups/
 node_modules/
 *.log
 .DS_Store

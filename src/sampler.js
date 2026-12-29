@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Standalone popularity sampler for a server. Needs only BUNGIE_API_KEY (no sign-in).
-//   node src/sampler.js run    [--players N] [--newest ACTIVITY_ID] [--publish FILE]   (--newest only on the first run)
+//   node src/sampler.js run    [--players N] [--newest ACTIVITY_ID] [--publish FILE] [--mirror DIR]   (--newest only on the first run)
 //   node src/sampler.js publish <file>   (counts only; run --publish does this hourly)
 //   node src/sampler.js report <weapon name> | top | status | backup <file>
-// Data folder: --data DIR, else JULIET_DATA, else ~/juliet-data. The key is read from the environment or DATA/.env.
+// Data folder: --data DIR, else JULIET_DATA, else ~/Developer/destiny-juliet/data. The key is read from the environment or DATA/.env.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,12 +20,18 @@ const flag = (name) => {
   const i = args.indexOf(name);
   return i < 0 ? undefined : args.splice(i, 2)[1];
 };
-const dir = flag('--data') ?? process.env.JULIET_DATA ?? path.join(os.homedir(), 'juliet-data');
+const dir = flag('--data') ?? process.env.JULIET_DATA ?? path.join(os.homedir(), 'Developer', 'destiny-juliet', 'data');
 const players = Number(flag('--players') ?? 1000000);
 const newest = flag('--newest');
 const publishTo = flag('--publish');
+const mirrorTo = flag('--mirror');
 const [command = 'status', ...rest] = args;
 
+// Only the collector creates a database; elsewhere an empty one would look like lost data.
+if (command !== 'run' && !fs.existsSync(path.join(dir, 'samples.db'))) {
+  console.error(`No database in ${dir}. Run this on the machine that collects.`);
+  process.exit(1);
+}
 fs.mkdirSync(dir, { recursive: true });
 const db = openSampleDb(path.join(dir, 'samples.db'));
 const print = (x) => console.log(JSON.stringify(x, null, 1));
@@ -81,6 +87,7 @@ async function run() {
   const backup = () => {
     try {
       db.dailyBackup(path.join(dir, 'backups'));
+      if (mirrorTo) db.mirrorBackups(path.join(dir, 'backups'), path.resolve(mirrorTo));
     } catch (err) {
       console.error(`Backup failed: ${err.message}`);
     }

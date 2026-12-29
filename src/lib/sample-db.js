@@ -97,6 +97,19 @@ export function openSampleDb(file) {
       for (const f of old) fs.rmSync(path.join(dir, f));
       return true;
     },
+    /** Copies finished backups to a second folder (for example a synced one), keeping the same few. */
+    mirrorBackups(dir, mirror) {
+      const names = fs.readdirSync(dir).filter((f) => /^samples-\d{4}-\d{2}-\d{2}\.db$/.test(f)).sort();
+      fs.mkdirSync(mirror, { recursive: true });
+      for (const f of names) {
+        const dest = path.join(mirror, f);
+        if (fs.existsSync(dest)) continue;
+        fs.copyFileSync(path.join(dir, f), `${dest}.tmp`);
+        fs.renameSync(`${dest}.tmp`, dest);
+      }
+      const extra = fs.readdirSync(mirror).filter((f) => /^samples-\d{4}-\d{2}-\d{2}\.db$/.test(f) && !names.includes(f));
+      for (const f of extra) fs.rmSync(path.join(mirror, f));
+    },
     close: () => db.close(),
   };
 }

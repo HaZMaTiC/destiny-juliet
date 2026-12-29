@@ -43,5 +43,10 @@ test('stores sampled weapons and reports them without player ids', async () => {
   for (const day of ['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04']) assert.equal(db.dailyBackup(backups, 3, day), true);
   assert.equal(db.dailyBackup(backups, 3, '2026-01-04'), false);
   assert.deepEqual(fs.readdirSync(backups).sort(), ['samples-2026-01-02.db', 'samples-2026-01-03.db', 'samples-2026-01-04.db']);
+  const mirror = path.join(path.dirname(file), 'mirror');
+  db.mirrorBackups(backups, mirror);
+  db.dailyBackup(backups, 3, '2026-01-05');
+  db.mirrorBackups(backups, mirror);
+  assert.deepEqual(fs.readdirSync(mirror).sort(), fs.readdirSync(backups).sort());
   db.close();
 });
