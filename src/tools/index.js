@@ -26,6 +26,7 @@ import { registerSweepTools } from './sweep-tools.js';
 import { registerPopularityTools } from './popularity-tools.js';
 import { registerDamageTools } from './damage-tools.js';
 import { registerQuestTools } from './quest-tools.js';
+import { registerBackupTools } from './backup-tools.js';
 import { QuestDefs } from '../lib/quests.js';
 import { registerLeaderboardTools } from './leaderboard-tools.js';
 import { registerRaidHubTools } from './raidhub-tools.js';
@@ -83,6 +84,7 @@ export function registerAllTools(server, { bungie, manifest, oauth = null, confi
   registerProgressTools(legacy, inventory, new ProgressDefs(apiKey, cache));
   registerOptimizerTools(legacy, inventory, defs);
   registerQuestTools(server, inventory, new QuestDefs(apiKey, cache), config.questDir ?? path.join(config.home, 'quests'));
+  registerBackupTools(server, inventory, defs, config.backupDir ?? path.join(config.home, 'backups'));
   registerSweepTools(server, oauth, apiKey, inventory, defs, sockets, path.join(config.home, 'sweep'), exportDir || path.join(config.home, 'exports'));
   registerPopularityTools(server, oauth, apiKey, defs, path.join(config.home, 'popularity'), exportDir || path.join(config.home, 'exports'));
   // Warm the wish list in the background. The tool loads it on demand if this fails.

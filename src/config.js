@@ -59,6 +59,7 @@ export function loadConfig(env = process.env) {
     cacheDir: resolveCache(env),
     damageDir: path.join(resolveShared(env), 'damage'),
     questDir: path.join(resolveShared(env), 'quests'),
+    backupDir: path.join(resolveShared(env), 'backups'),
     LOG_LEVEL: level,
     CACHE_TTL_HOURS: num(env, 'CACHE_TTL_HOURS', 24, 1, 168),
     CACHE_MAX_SIZE_MB: num(env, 'CACHE_MAX_SIZE_MB', 100, 50, 500),
