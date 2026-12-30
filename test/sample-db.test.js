@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { openSampleDb } from '../src/lib/sample-db.js';
-import { killRanking, killRows, newState, runSample } from '../src/lib/popularity.js';
+import { findAnchor, killRanking, killRows, newState, runSample } from '../src/lib/popularity.js';
 
 test('stores sampled weapons and reports them without player ids', async () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'juliet-')), 's.db');
@@ -49,4 +49,38 @@ test('stores sampled weapons and reports them without player ids', async () => {
   db.mirrorBackups(backups, mirror);
   assert.deepEqual(fs.readdirSync(mirror).sort(), fs.readdirSync(backups).sort());
   db.close();
+});
+
+test('links perks to the run and player, and replaces unlinked rows', async () => {
+  const db = openSampleDb(path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'juliet-')), 's.db'));
+  const weapon = { slot: 'Kinetic', itemHash: 1, weapon: 'W', perks: ['P'], traits: ['P'] };
+  db.record('k1', 'raid', [weapon]);
+  assert.deepEqual(db.keys(), []);
+  db.record('k1', 'raid', [weapon], { report: 'r1', position: 0, reportTime: 1000, lookedAt: 8200 });
+  assert.deepEqual(db.keys(), ['k1']);
+  assert.deepEqual(db.mostUsed(), [{ activity: 'raid', name: 'W', players: 1 }]);
+  assert.equal(db.report('w')[0].raid.perks[0], 'P: 1 (100%)');
+  const kill = (itemHash, kills) => ({ position: 0, itemHash, weapon: 'x', kills, precision: 0, completed: 1, seconds: 600 });
+  db.recordKills('r1', 'raid', [kill(1, 30), kill(2, 10)]);
+  assert.deepEqual(db.linkCheck(), [{ hoursAfterRun: 2, players: 1, killsStillEquipped: '75.0%' }]);
+  db.close();
+});
+
+test('finds an id near the target time and moves on to newer reports', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  // Activity n started n seconds after `base`; every seventh id has no report.
+  const base = now - 100000;
+  const getReport = async (id) => {
+    if (Number(id) % 7 === 0 || base + Number(id) > now) throw new Error('none');
+    return { period: new Date((base + Number(id)) * 1000).toISOString(), activityDetails: { modes: [4] }, entries: [] };
+  };
+  const anchor = Number(await findAnchor(getReport, '10', now - 10800));
+  assert.ok(base + anchor < now - 10800 && base + anchor > now - 10800 - 1100);
+  const state = newState('10', 1, 10);
+  let reads = 0;
+  await runSample({
+    state, concurrency: 1, pick: () => (state.cursor = (state.cursor ?? -1) + 1), save: () => {}, shouldStop: () => ++reads > 3,
+    getReport, getWeapons: async () => [], maxAge: 14400, refresh: (from) => findAnchor(getReport, from, now - 10800),
+  });
+  assert.ok(Number(state.newestId) > 80000);
 });

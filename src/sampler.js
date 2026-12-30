@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Standalone popularity sampler for a server. Needs only BUNGIE_API_KEY (no sign-in).
-//   node src/sampler.js run    [--players N] [--newest ACTIVITY_ID] [--publish FILE] [--mirror DIR]   (--newest only on the first run)
+//   node src/sampler.js run    [--players N] [--newest ACTIVITY_ID] [--lag HOURS] [--publish FILE] [--mirror DIR]   (--newest only on the first run)
 //   node src/sampler.js publish <file>   (counts only; run --publish does this hourly)
-//   node src/sampler.js report <weapon name> | top | status | backup <file>
+//   node src/sampler.js report <weapon name> | top | status | links | backup <file>
 // Data folder: --data DIR, else JULIET_DATA, else <JULIET home>/data. The key is read from the environment or DATA/.env.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import { DefsCache } from './lib/defs.js';
 import { equippedWeapons } from './tools/popularity-tools.js';
 import { itemName } from './lib/common.js';
 import { rankEffective } from './lib/effectiveness.js';
-import { killRanking, killRows, newState, runSample } from './lib/popularity.js';
+import { findAnchor, killRanking, killRows, newState, runSample } from './lib/popularity.js';
 import { openSampleDb } from './lib/sample-db.js';
 
 const args = process.argv.slice(2);
@@ -27,6 +27,8 @@ const players = Number(flag('--players') ?? 1000000);
 const newest = flag('--newest');
 const publishTo = flag('--publish');
 const mirrorTo = flag('--mirror');
+// Runs are read from about this long ago: long enough for most raids to have finished, short enough that gear has not changed much.
+const lag = Number(flag('--lag') ?? 3) * 3600;
 const [command = 'status', ...rest] = args;
 
 // Only the collector creates a database; elsewhere an empty one would look like lost data.
@@ -40,6 +42,7 @@ const print = (x) => console.log(JSON.stringify(x, null, 1));
 
 if (command === 'status') print(db.loadState() ?? 'No sample yet.');
 else if (command === 'report') print(db.report(rest.join(' ')));
+else if (command === 'links') print(db.linkCheck());
 else if (command === 'top') print(db.mostUsed());
 else if (command === 'kills') print(killRanking({ kills: db.killTotals() }, rest.join(' ')));
 else if (command === 'effective') {
@@ -50,7 +53,7 @@ else if (command === 'effective') {
 else if (command === 'backup') db.backup(path.resolve(rest[0]));
 else if (command === 'run') await run();
 else {
-  console.error('Commands: run, status, report <weapon>, top, kills [weapon], effective [weapon], publish <file>, backup <file>');
+  console.error('Commands: run, status, links, report <weapon>, top, kills [weapon], effective [weapon], publish <file>, backup <file>');
   process.exitCode = 1;
 }
 
@@ -115,6 +118,8 @@ async function run() {
     getWeapons: async (type, id, characterId) =>
       equippedWeapons(await get(`/Destiny2/${type}/Profile/${id}/?components=205,305`), d).filter((w) => w.characterId === characterId),
     pause: 100,
+    maxAge: lag + 3600,
+    refresh: (from) => findAnchor((id) => get(`/Destiny2/Stats/PostGameCarnageReport/${id}/`), from, Date.now() / 1000 - lag),
   });
   clearInterval(timer);
   publish();

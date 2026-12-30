@@ -16,8 +16,15 @@ export function openSampleDb(file) {
       PRIMARY KEY (report, position, item_hash)) WITHOUT ROWID;`);
   // Added after the first kills were collected; earlier rows keep NULL.
   if (!db.prepare('PRAGMA table_info(kills)').all().some((c) => c.name === 'seconds')) db.exec('ALTER TABLE kills ADD COLUMN seconds INTEGER');
+  // Links added later, so perks can be joined to kills; earlier rows keep NULL.
+  if (!db.prepare('PRAGMA table_info(weapons)').all().some((c) => c.name === 'report'))
+    db.exec(`ALTER TABLE weapons ADD COLUMN report TEXT; ALTER TABLE weapons ADD COLUMN position INTEGER;
+      ALTER TABLE weapons ADD COLUMN report_time INTEGER; ALTER TABLE weapons ADD COLUMN looked_at INTEGER;`);
+  db.exec(`CREATE INDEX IF NOT EXISTS weapons_player ON weapons (player);
+    CREATE INDEX IF NOT EXISTS weapons_run ON weapons (report, position);`);
+  const dropUnlinked = db.prepare('DELETE FROM weapons WHERE player = ? AND report IS NULL');
   const addPlayer = db.prepare('INSERT OR IGNORE INTO players VALUES (?, ?, ?)');
-  const addRow = db.prepare('INSERT INTO weapons VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const addRow = db.prepare('INSERT INTO weapons (player, activity, slot, item_hash, name, perks, traits, report, position, report_time, looked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const setMeta = db.prepare('INSERT OR REPLACE INTO meta VALUES (?, ?)');
   const addKill = db.prepare('INSERT OR IGNORE INTO kills (report, position, item_hash, activity, name, kills, precision, completed, seconds) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const killTotals = () => {
@@ -31,7 +38,8 @@ export function openSampleDb(file) {
   const now = () => Math.floor(Date.now() / 1000);
 
   return {
-    keys: () => db.prepare('SELECT key FROM players').all().map((r) => r.key),
+    // Players stored without a link may be sampled again, so the most active ones are not left out.
+    keys: () => db.prepare('SELECT key FROM players WHERE key NOT IN (SELECT player FROM weapons WHERE report IS NULL)').all().map((r) => r.key),
     loadState() {
       const row = db.prepare("SELECT value FROM meta WHERE key = 'state'").get();
       return row ? JSON.parse(row.value) : null;
@@ -41,11 +49,13 @@ export function openSampleDb(file) {
       setMeta.run('state', JSON.stringify(counters));
     },
     /** One player and all their weapons are written together or not at all. */
-    record(key, activity, weapons) {
+    record(key, activity, weapons, link = {}) {
       db.exec('BEGIN');
       try {
         addPlayer.run(key, activity, now());
-        for (const w of weapons) addRow.run(key, activity, w.slot, w.itemHash, w.weapon, JSON.stringify(w.perks), JSON.stringify(w.traits));
+        dropUnlinked.run(key);
+        for (const w of weapons) addRow.run(key, activity, w.slot, w.itemHash, w.weapon, JSON.stringify(w.perks), JSON.stringify(w.traits),
+          link.report ?? null, link.position ?? null, link.reportTime ?? null, link.lookedAt ?? null);
         db.exec('COMMIT');
       } catch (err) {
         db.exec('ROLLBACK');
@@ -74,9 +84,21 @@ export function openSampleDb(file) {
     },
     mostUsed: (limit = 25) =>
       db.prepare('SELECT activity, name, COUNT(DISTINCT player) AS players FROM weapons GROUP BY activity, name ORDER BY players DESC LIMIT ?').all(limit).map((r) => ({ ...r })),
+    /**
+     * How well lookups match runs, by whole hours between the run ending and the lookup:
+     * the share of each player's weapon kills made with a weapon still equipped.
+     */
+    linkCheck: () =>
+      db.prepare(`WITH p AS (SELECT DISTINCT report, position, CAST((looked_at - report_time) / 3600 AS INTEGER) AS hours FROM weapons WHERE report IS NOT NULL)
+        SELECT p.hours, COUNT(DISTINCT p.report || ':' || p.position) AS players, SUM(k.kills) AS kills,
+          SUM(CASE WHEN w.item_hash IS NULL THEN 0 ELSE k.kills END) AS matched
+        FROM p JOIN kills k ON k.report = p.report AND k.position = p.position
+        LEFT JOIN weapons w ON w.report = k.report AND w.position = k.position AND w.item_hash = k.item_hash
+        GROUP BY p.hours ORDER BY p.hours`).all()
+        .map((r) => ({ hoursAfterRun: r.hours, players: r.players, killsStillEquipped: r.kills ? `${((100 * r.matched) / r.kills).toFixed(1)}%` : null })),
     /** Writes counts only (no player keys) for another machine to read. */
     publish(dest) {
-      const summary = { generatedAt: new Date().toISOString(), players: this.loadState()?.players ?? 0, weapons: {}, kills: killTotals(), effectiveness: this.effectiveness() };
+      const summary = { generatedAt: new Date().toISOString(), players: db.prepare('SELECT COUNT(DISTINCT player) AS n FROM weapons').get().n, weapons: {}, kills: killTotals(), effectiveness: this.effectiveness() };
       for (const r of db.prepare('SELECT activity, name, perks, traits FROM weapons').iterate())
         addWeapons(summary, r.activity, [{ weapon: r.name, perks: JSON.parse(r.perks), traits: JSON.parse(r.traits) }]);
       fs.mkdirSync(path.dirname(dest), { recursive: true });

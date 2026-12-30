@@ -21,12 +21,24 @@ export function addWeapons(state, activity, weapons) {
 /** Runs until the player target, a stop request, or too many failures in a row. */
 export async function runSample({ state, getReport, getWeapons, save, shouldStop, concurrency = 6, pick = () => randomInt(state.window), pause = 0,
   record = (key, activity, weapons) => addWeapons(state, activity, weapons), onHidden = () => {}, keepSeen = true,
-  onReport = () => {} }) {
+  onReport = () => {}, maxAge = 0, refresh = null }) {
   const flush = () => { if (keepSeen) state.seen = [...seen]; save(state); };
   const seen = new Set(state.seen);
   const tried = new Set();
   let failures = 0;
   let sinceSave = 0;
+  let refreshedAt = 0;
+  // Walks forward to newer reports once the ones being read are too old, so gear lookups stay close to the run.
+  const reanchor = async (report) => {
+    const started = Date.parse(report.period) / 1000;
+    if (!refresh || !started || Date.now() / 1000 - started <= maxAge || Date.now() - refreshedAt < 600000) return;
+    refreshedAt = Date.now();
+    const newest = await refresh(state.newestId);
+    if (BigInt(newest) > BigInt(state.newestId)) {
+      state.newestId = String(newest);
+      state.cursor = null;
+    }
+  };
   const done = () => state.players >= state.target || shouldStop() || failures >= 50;
   async function worker() {
     while (!done()) {
@@ -37,11 +49,12 @@ export async function runSample({ state, getReport, getWeapons, save, shouldStop
         const report = await getReport(id);
         state.reports++;
         failures = 0;
+        await reanchor(report);
         const activity = activityOf(report);
         if (!activity) continue;
         state.matched++;
         onReport(id, activity, report);
-        for (const entry of report.entries ?? []) {
+        for (const [position, entry] of (report.entries ?? []).entries()) {
           const u = entry.player?.destinyUserInfo;
           if (!u?.membershipId || done()) continue;
           const key = playerKey(u.membershipId);
@@ -49,7 +62,8 @@ export async function runSample({ state, getReport, getWeapons, save, shouldStop
           seen.add(key);
           const weapons = await getWeapons(u.membershipType, u.membershipId, entry.characterId);
           if (!weapons.length) { state.hidden++; onHidden(key, activity); continue; }
-          record(key, activity, weapons);
+          // Ties these perks to this player's kills in this run.
+          record(key, activity, weapons, { report: id, position, reportTime: endTime(report), lookedAt: Math.floor(Date.now() / 1000) });
           state.players++;
           if (++sinceSave >= 25) { sinceSave = 0; flush(); }
         }
@@ -64,6 +78,42 @@ export async function runSample({ state, getReport, getWeapons, save, shouldStop
   await Promise.all(Array.from({ length: concurrency }, worker));
   flush();
   return failures >= 50 ? 'too many errors' : state.players >= state.target ? 'target reached' : 'stopped';
+}
+
+/** When the run ended, in seconds, or null if the report does not say. */
+export function endTime(report) {
+  const started = Date.parse(report.period) / 1000;
+  return started ? Math.floor(started + (report.entries?.[0]?.values?.activityDurationSeconds?.basic?.value ?? 0)) : null;
+}
+
+/**
+ * Finds an activity id that started at about targetTime (seconds), searching upward from an older id.
+ * Ids follow start order, but some have no report, so each probe tries a few in a row.
+ */
+export async function findAnchor(getReport, from, targetTime) {
+  const olderThanTarget = async (id) => {
+    for (let i = 0n; i < 10n; i++) {
+      try {
+        return Date.parse((await getReport((id + i).toString())).period) / 1000 < targetTime;
+      } catch {
+        // no report at this id
+      }
+    }
+    return false;
+  };
+  let low = BigInt(from);
+  let step = 1000n;
+  for (let n = 0; n < 40 && (await olderThanTarget(low + step)); n++) {
+    low += step;
+    step *= 2n;
+  }
+  let high = low + step;
+  while (high - low > 1000n) {
+    const mid = (low + high) / 2n;
+    if (await olderThanTarget(mid)) low = mid;
+    else high = mid;
+  }
+  return low.toString();
 }
 
 export function weaponReport(state, query, top = 5) {
