@@ -25,6 +25,15 @@ test('measured strategies use time to empty, or a flat DPS', () => {
   assert.equal(weaponDamage({ name: 'P', dps: 40, source: 't' }, 10, 2).phaseDamage, 800);
 });
 
+test('a strategy never gets a buff it cannot use', () => {
+  const data = {
+    weapons: [{ name: 'M', dps: 10, skipBuffs: ['surge'], source: 't' }],
+    buffs: [{ name: 'surge', multiplier: 2, source: 't' }, { name: 'debuff', multiplier: 3, source: 't' }],
+    problems: [],
+  };
+  assert.equal(rankDamage(data, { seconds: 1, buffs: ['surge', 'debuff'] }).ranked[0].phaseDamage, 30);
+});
+
 test('buffs stack across groups, not within one, and bad entries are reported', () => {
   assert.equal(buffMultiplier([{ name: 'x', group: 'g', multiplier: 1.2 }, { name: 'y', group: 'g', multiplier: 1.5 }, { name: 'z', multiplier: 2 }]).multiplier, 3);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dmg-'));

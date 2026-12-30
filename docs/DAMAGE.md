@@ -15,6 +15,7 @@
 ```
 
 - A measured strategy can give `totalDamage` (or `damagePerShot` and `totalAmmo`) with `emptySeconds` (time to dump all ammo, reloads included) instead of fire rate and magazine, or just `dps` for unlimited ammo. Burst is not shown, and phase damage is spread evenly over that time.
+- `skipBuffs` lists buffs a strategy never gets.
 - `scripts/import-aegis.py` builds a data file from a downloaded copy of the Aegis boss damage sheet.
 - Every entry needs a `name` and a `source`, or it is skipped.
 - Buffs in the same `group` do not stack: the strongest one applies. Buffs in different groups multiply.

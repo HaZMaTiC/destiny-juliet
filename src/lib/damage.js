@@ -110,7 +110,12 @@ export function rankDamage(data, { seconds = 30, weapons = [], buffs = [], limit
     if (wanted.length && !wanted.some((q) => w.name.toLowerCase().includes(q))) continue;
     const missing = isMeasured(w) ? [] : WEAPON_FIELDS.filter((f) => !(w[f] > 0) && !(f === 'reloadSeconds' && w[f] === 0));
     if (missing.length) incomplete.push({ weapon: w.name, missing });
-    else results.push(weaponDamage(w, seconds, multiplier));
+    else {
+      // Some strategies cannot use a buff (their measurement never had it).
+      const skip = (w.skipBuffs ?? []).map((n) => n.toLowerCase());
+      const own = skip.length ? buffMultiplier(chosen.filter((b) => !skip.includes(b.name.toLowerCase()))).multiplier : multiplier;
+      results.push({ ...weaponDamage(w, seconds, own), ...(skip.length && { skipBuffs: w.skipBuffs }) });
+    }
   }
   results.sort((a, b) => b.phaseDamage - a.phaseDamage);
   return { seconds, buffsApplied: applied, unknownBuffs, ranked: results.slice(0, limit), incomplete, problems: data.problems };
