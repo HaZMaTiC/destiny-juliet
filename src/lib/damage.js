@@ -59,8 +59,30 @@ function fire({ damagePerShot, shotsPerMinute, magazine, reloadSeconds, totalAmm
   return { damage: shots * damagePerShot, shots, end };
 }
 
+/**
+ * For measured strategies: total ammo and the time to empty it (reloads included), or a flat DPS for unlimited ammo.
+ * Phase damage is spread evenly over that time, so it is an estimate for short phases.
+ */
+function measured(w, seconds, multiplier) {
+  if (w.dps > 0) {
+    const dps = w.dps * multiplier;
+    return { phaseDamage: Math.round(dps * seconds), burstDps: null, sustainedDps: Math.round(dps), totalDamage: null, ammoRunsOut: false };
+  }
+  const total = (w.totalDamage ?? w.damagePerShot * w.totalAmmo) * multiplier;
+  return {
+    phaseDamage: Math.round(total * Math.min(1, seconds / w.emptySeconds)),
+    burstDps: null,
+    sustainedDps: Math.round(total / w.emptySeconds),
+    totalDamage: Math.round(total),
+    ammoRunsOut: seconds >= w.emptySeconds,
+  };
+}
+
+const isMeasured = (w) => w.dps > 0 || (w.emptySeconds > 0 && (w.totalDamage > 0 || (w.damagePerShot > 0 && w.totalAmmo > 0)));
+
 /** burst: one magazine at full fire rate. sustained: all ammo including reloads. phase: damage within the given time. */
 export function weaponDamage(weapon, seconds, multiplier = 1) {
+  if (isMeasured(weapon)) return { weapon: weapon.name, ...measured(weapon, seconds, multiplier), notes: weapon.notes, source: weapon.source, date: weapon.date };
   const w = { ...weapon, damagePerShot: weapon.damagePerShot * multiplier };
   const all = fire(w, Infinity);
   const phase = fire(w, seconds);
@@ -86,7 +108,7 @@ export function rankDamage(data, { seconds = 30, weapons = [], buffs = [], limit
   const results = [];
   for (const w of data.weapons) {
     if (wanted.length && !wanted.some((q) => w.name.toLowerCase().includes(q))) continue;
-    const missing = WEAPON_FIELDS.filter((f) => !(w[f] > 0) && !(f === 'reloadSeconds' && w[f] === 0));
+    const missing = isMeasured(w) ? [] : WEAPON_FIELDS.filter((f) => !(w[f] > 0) && !(f === 'reloadSeconds' && w[f] === 0));
     if (missing.length) incomplete.push({ weapon: w.name, missing });
     else results.push(weaponDamage(w, seconds, multiplier));
   }

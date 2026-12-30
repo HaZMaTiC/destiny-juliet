@@ -18,6 +18,13 @@ test('burst, sustained, and phase damage', () => {
   assert.equal(weaponDamage(gun, 60).ammoRunsOut, true);
 });
 
+test('measured strategies use time to empty, or a flat DPS', () => {
+  const r = weaponDamage({ name: 'M', damagePerShot: 100, totalAmmo: 10, emptySeconds: 20, source: 't' }, 10);
+  assert.equal(r.phaseDamage, 500);
+  assert.equal(r.sustainedDps, 50);
+  assert.equal(weaponDamage({ name: 'P', dps: 40, source: 't' }, 10, 2).phaseDamage, 800);
+});
+
 test('buffs stack across groups, not within one, and bad entries are reported', () => {
   assert.equal(buffMultiplier([{ name: 'x', group: 'g', multiplier: 1.2 }, { name: 'y', group: 'g', multiplier: 1.5 }, { name: 'z', multiplier: 2 }]).multiplier, 3);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dmg-'));
