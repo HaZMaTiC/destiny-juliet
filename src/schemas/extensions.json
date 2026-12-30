@@ -303,5 +303,37 @@
         }
       }
     }
+  },
+  "quest_tracker": {
+    "description": "Quests each character holds: current step, progress, and saved how-to notes with their source. Read-only. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "character": {
+          "type": "string",
+          "enum": [
+            "hunter",
+            "titan",
+            "warlock"
+          ],
+          "description": "Default all"
+        },
+        "query": {
+          "type": "string",
+          "description": "Part of a quest or step name"
+        },
+        "allSteps": {
+          "type": "boolean",
+          "description": "List every step of each matching questline"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Default 30"
+        }
+      }
+    }
   }
 }

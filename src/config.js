@@ -58,6 +58,7 @@ export function loadConfig(env = process.env) {
     exportDir: env.JULIET_EXPORT_DIR ? path.resolve(env.JULIET_EXPORT_DIR.replace(/^~(?=$|\/)/, os.homedir())) : path.join(resolveShared(env), 'exports'),
     cacheDir: resolveCache(env),
     damageDir: path.join(resolveShared(env), 'damage'),
+    questDir: path.join(resolveShared(env), 'quests'),
     LOG_LEVEL: level,
     CACHE_TTL_HOURS: num(env, 'CACHE_TTL_HOURS', 24, 1, 168),
     CACHE_MAX_SIZE_MB: num(env, 'CACHE_MAX_SIZE_MB', 100, 50, 500),

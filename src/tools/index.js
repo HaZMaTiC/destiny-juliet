@@ -25,6 +25,8 @@ import { ProgressDefs } from '../lib/progress-defs.js';
 import { registerSweepTools } from './sweep-tools.js';
 import { registerPopularityTools } from './popularity-tools.js';
 import { registerDamageTools } from './damage-tools.js';
+import { registerQuestTools } from './quest-tools.js';
+import { QuestDefs } from '../lib/quests.js';
 import { registerLeaderboardTools } from './leaderboard-tools.js';
 import { registerRaidHubTools } from './raidhub-tools.js';
 import { setRaidHubCacheDir } from '../services/raidhub-cache.js';
@@ -80,6 +82,7 @@ export function registerAllTools(server, { bungie, manifest, oauth = null, confi
   // Extension tools (beyond the frozen 67). armor_sweep is the only one that writes (Ghost mods, previews by default).
   registerProgressTools(legacy, inventory, new ProgressDefs(apiKey, cache));
   registerOptimizerTools(legacy, inventory, defs);
+  registerQuestTools(server, inventory, new QuestDefs(apiKey, cache), config.questDir ?? path.join(config.home, 'quests'));
   registerSweepTools(server, oauth, apiKey, inventory, defs, sockets, path.join(config.home, 'sweep'), exportDir || path.join(config.home, 'exports'));
   registerPopularityTools(server, oauth, apiKey, defs, path.join(config.home, 'popularity'), exportDir || path.join(config.home, 'exports'));
   // Warm the wish list in the background. The tool loads it on demand if this fails.
