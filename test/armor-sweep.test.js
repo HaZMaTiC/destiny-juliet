@@ -1,3 +1,4 @@
+import { stillCurrent } from '../src/lib/armor-sweep.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runSweep, isTier5, toCsv } from '../src/lib/armor-sweep.js';
@@ -100,4 +101,16 @@ test('a small vendor that updates late is not recorded stale, and run time is tr
   for (const r of s.rows.filter((x) => x[2] === 'X')) assert.deepEqual(r.slice(6, 12), ROLL[r[0] === 'Baseline' ? 'Original' : r[0]]);
   assert.equal(s.timings.length, 4);
   assert.ok(s.activeMs > 0);
+});
+
+test('a finished sweep stays current until stock or the Ghost mod changes', () => {
+  const originals = { hunter: { mod: 'A' } };
+  const stats = { Super: 30, Health: 25, Grenade: 20 };
+  const last = { status: 'complete', originals, rows: [['Baseline', 'hunter', 'V', 'Helm', 'Legendary', 'Helmet', 30, 25, 20, 0, 0, 0, '']] };
+  const stock = { hunter: [{ vendor: 'V', item: 'Helm', stats }] };
+  assert.equal(stillCurrent(last, originals, stock), true);
+  assert.equal(stillCurrent(last, originals, { hunter: [{ vendor: 'V', item: 'Boots', stats }] }), false);
+  assert.equal(stillCurrent(last, { hunter: { mod: 'B' } }, stock), false);
+  assert.equal(stillCurrent(last, { titan: { mod: 'A' } }, stock), false);
+  assert.equal(stillCurrent({ ...last, status: 'stopped' }, originals, stock), false);
 });

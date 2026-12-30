@@ -186,7 +186,7 @@
     }
   },
   "armor_sweep": {
-    "description": "Ghost Armorer vendor sweep, run in the background: swaps every Armorer mod onto each character's Ghost, records Tier 5 vendor armor rolls to a CSV in exports, and restores the original mods. action start previews unless dryRun is false; then poll with status. stop ends early; restore puts the original mods back. Keep the characters in orbit, a social space, or offline. Requires sign-in.",
+    "description": "Ghost Armorer vendor sweep, run in the background: swaps every Armorer mod onto each character's Ghost, records Tier 5 vendor armor rolls to a CSV in exports, and restores the original mods. action start previews unless dryRun is false; then poll with status. stop ends early; restore puts the original mods back. Keep the characters in orbit, a social space, or offline. Requires sign-in. Before starting, ask the player which characters to check. It skips the run when vendor stock is unchanged since the last finished sweep.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -207,7 +207,19 @@
         },
         "fresh": {
           "type": "boolean",
-          "description": "Ignore an unfinished run and start over"
+          "description": "Sweep even if stock is unchanged, or ignore an unfinished run"
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "hunter",
+              "titan",
+              "warlock"
+            ]
+          },
+          "description": "Required to start: the characters the player chose"
         }
       },
       "additionalProperties": false

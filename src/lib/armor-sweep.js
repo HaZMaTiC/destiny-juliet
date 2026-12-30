@@ -35,6 +35,21 @@ export function isFresh(sig, rows, accepted) {
   return Object.keys(sig).every((v) => counts[v] < 4 || sig[v] !== last[v]);
 }
 
+/**
+ * True when the last finished sweep still describes the shops: it covered every wanted character with the same
+ * Ghost mod equipped, and each one's stock now matches that sweep's baseline.
+ */
+export function stillCurrent(last, originals, stock) {
+  if (last?.status !== 'complete') return false;
+  return Object.entries(originals).every(([c, o]) => {
+    if (last.originals[c]?.mod !== o.mod || !stock[c]?.length) return false;
+    const before = last.rows
+      .filter((r) => r[0] === 'Baseline' && r[1] === c)
+      .map((r) => ({ vendor: r[2], item: r[3], stats: Object.fromEntries(STATS.map((s, i) => [s, r[6 + i]])) }));
+    return same(signature(before), signature(stock[c]));
+  });
+}
+
 /** Retry a game call through short network drops (waits 5, 15, 30, 60, then 120 s). */
 export async function retry(deps, fn) {
   for (const wait of [5_000, 15_000, 30_000, 60_000, 120_000]) {

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { authedGet, authedPost } from '../api/authed.js';
 import { mergePlugSets } from '../lib/sockets.js';
 import { ARMOR_BUCKETS, CLASS_NAME, CLASS_TYPE, describeError, errorResult, itemName, sleep, text } from '../lib/common.js';
-import { CHARACTERS, STATS, isTier5, runSweep, toCsv } from '../lib/armor-sweep.js';
+import { CHARACTERS, STATS, isTier5, runSweep, stillCurrent, toCsv } from '../lib/armor-sweep.js';
 
 const GHOST_BUCKET = 4023194814;
 
@@ -112,7 +112,7 @@ export function registerSweepTools(server, oauth, apiKey, inventory, defs, socke
     ].join('\n');
   }
 
-  server.tool('armor_sweep', async ({ action = 'status', dryRun = true, fresh = false }) => {
+  server.tool('armor_sweep', async ({ action = 'status', dryRun = true, fresh = false, characters }) => {
     try {
       if (action === 'status') return text(report(load()));
       if (action === 'stop') {
@@ -132,15 +132,28 @@ export function registerSweepTools(server, oauth, apiKey, inventory, defs, socke
         fs.writeFileSync(stateFile, JSON.stringify(old));
         return text(`Restored: ${Object.entries(old.originals).map(([c, o]) => `${c} ${o.mod}`).join(', ')}.`);
       }
-      const chars = Object.keys(game.ghosts);
-      if (!chars.length) return text('No equipped Ghost with Armorer mods was found.', true);
+      if (!characters?.length) return text('Ask the player which characters to check (hunter, titan, warlock), then pass them as characters.', true);
+      const chars = CHARACTERS.filter((c) => characters.includes(c) && game.ghosts[c]);
+      if (!chars.length) return text('No equipped Ghost with Armorer mods was found on those characters.', true);
       // An unfinished run keeps its originals: the Ghosts may still hold a test mod.
-      const resume = !fresh && old && old.status !== 'complete' && Date.now() - old.started < 6 * 3600_000;
-      const originals = old && (resume || old.restoreFailed?.length || old.status === 'running')
-        ? old.originals
-        : Object.fromEntries(chars.map((c) => [c, { mod: game.ghosts[c].currentName, hash: game.ghosts[c].current }]));
+      const dirty = Boolean(old && (old.restoreFailed?.length || old.status === 'running'));
+      if (dirty && Object.keys(old.originals).some((c) => !chars.includes(c)))
+        return text('The last run did not restore every Ghost. Use action restore first.', true);
+      const resume = !fresh && old && old.status !== 'complete' && Date.now() - old.started < 6 * 3600_000 && chars.join() === Object.keys(old.originals).join();
+      const originals = Object.fromEntries(chars.map((c) => [c, (resume || dirty) && old.originals[c]
+        ? old.originals[c]
+        : { mod: game.ghosts[c].currentName, hash: game.ghosts[c].current }]));
       for (const c of chars) game.ghosts[c].original = originals[c];
       const mods = [...game.byName.keys()].filter((n) => chars.every((c) => game.ghosts[c].mods.has(n)));
+      if (!fresh && !resume && old?.status === 'complete') {
+        const stock = Object.fromEntries(await Promise.all(chars.map(async (c) => [c, await game.readStock(c)])));
+        if (stillCurrent(old, originals, stock))
+          return text([
+            `Vendor stock is unchanged since the sweep of ${new Date(old.started).toISOString()}, so there is nothing new to sweep.`,
+            ...(old.file ? [`Those results: ${old.file}`] : []),
+            'Set fresh to true to sweep anyway.',
+          ].join('\n'));
+      }
       if (dryRun)
         return text([
           `Dry run: ${resume ? 'would resume' : 'would sweep'} ${mods.length} Armorer mods on ${chars.join(', ')}.`,
