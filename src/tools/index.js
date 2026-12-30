@@ -24,6 +24,7 @@ import { registerProgressTools } from './progress-tools.js';
 import { ProgressDefs } from '../lib/progress-defs.js';
 import { registerSweepTools } from './sweep-tools.js';
 import { registerPopularityTools } from './popularity-tools.js';
+import { registerDamageTools } from './damage-tools.js';
 import { registerLeaderboardTools } from './leaderboard-tools.js';
 import { registerRaidHubTools } from './raidhub-tools.js';
 import { setRaidHubCacheDir } from '../services/raidhub-cache.js';
@@ -54,6 +55,7 @@ export function registerAllTools(server, { bungie, manifest, oauth = null, confi
   registerLeaderboardTools(legacy);
   setRaidHubCacheDir(path.join(cache, 'raidhub'));
   registerRaidHubTools(legacy, undefined);
+  registerDamageTools(server, config.damageDir ?? path.join(config.home, 'damage'));
   if (!oauth) return;
   const exportDir = config.exportDir;
   const defs = new DefsCache(apiKey, cache);

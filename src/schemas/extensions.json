@@ -267,5 +267,41 @@
         }
       }
     }
+  },
+
+  "boss_damage": {
+    "description": "Rank weapons by damage in a boss damage phase (burst DPS, sustained DPS, phase and total damage) from measured numbers in data files, each with its source. Separate from popularity and add clear. Reports weapons with missing numbers instead of guessing. No sign-in needed.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600,
+          "description": "Damage phase length, default 30"
+        },
+        "weapons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Parts of weapon names; all weapons when omitted"
+        },
+        "buffs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Buff names from the data files"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Rows to return, default 15"
+        }
+      }
+    }
   }
 }
