@@ -252,7 +252,9 @@
             "start",
             "status",
             "stop",
-            "report", "top", "effective"
+            "report",
+            "top",
+            "effective"
           ]
         },
         "players": {
@@ -272,7 +274,6 @@
       }
     }
   },
-
   "boss_damage": {
     "description": "Rank weapons by damage in a boss damage phase (burst DPS, sustained DPS, phase and total damage) from measured numbers in data files, each with its source. Separate from popularity and add clear. Reports weapons with missing numbers instead of guessing. No sign-in needed.",
     "inputSchema": {
@@ -346,6 +347,41 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
       "properties": {}
+    }
+  },
+  "restore_loadout": {
+    "description": "Put one saved in-game loadout slot back the way a backup file (from backup_loadouts) has it. Previews by default and also shows how the slot differs from the backup. With dryRun false it takes a fresh backup, equips the items, sets mods, aspects and fragments, then overwrites the slot only if every step worked. The character must be in orbit, in a social space or offline. Requires sign-in.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "Backup file name, e.g. loadouts-2026-12-30T06-09-14-004Z.json"
+        },
+        "character": {
+          "type": "string",
+          "enum": [
+            "hunter",
+            "titan",
+            "warlock"
+          ]
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Default true. Pass false to apply."
+        }
+      },
+      "required": [
+        "file",
+        "character",
+        "slot"
+      ]
     }
   }
 }

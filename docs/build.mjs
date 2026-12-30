@@ -11,7 +11,7 @@ const frozen = read('tools.json');
 const ext = read('extensions.json');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const WRITES = new Set(['equip_items', 'equip_loadout', 'transfer_items', 'set_sockets', 'set_perks', 'set_lock', 'snapshot_loadout', 'rename_loadout', 'clear_loadout', 'pull_from_postmaster', 'set_dim', 'armor_sweep']);
+const WRITES = new Set(['equip_items', 'equip_loadout', 'transfer_items', 'set_sockets', 'set_perks', 'set_lock', 'snapshot_loadout', 'rename_loadout', 'clear_loadout', 'pull_from_postmaster', 'set_dim', 'armor_sweep', 'restore_loadout']);
 const row = (name, t, kind) => {
   const props = Object.keys(t.inputSchema?.properties ?? {});
   const tag = WRITES.has(name) ? 'write' : kind === 'ext' ? 'extension' : 'read';
@@ -74,7 +74,7 @@ td:first-child{white-space:nowrap;width:1%}.args{margin-top:.3rem;color:var(--mu
 ${setupHtml}
 
 <h2>Safety rules for write tools</h2>
-<ul><li><code>equip_items</code>, <code>transfer_items</code>, <code>set_lock</code>, <code>set_sockets</code>, and <code>set_perks</code> apply when <code>dryRun</code> is omitted, so pass <code>dryRun: true</code> to preview. <code>set_dim</code> previews by default.</li>
+<ul><li><code>equip_items</code>, <code>transfer_items</code>, <code>set_lock</code>, <code>set_sockets</code>, and <code>set_perks</code> apply when <code>dryRun</code> is omitted, so pass <code>dryRun: true</code> to preview. <code>set_dim</code> and <code>restore_loadout</code> preview by default.</li>
 <li><code>equip_loadout</code>, <code>snapshot_loadout</code>, <code>rename_loadout</code>, <code>clear_loadout</code>, and <code>pull_from_postmaster</code> have no dry run.</li>
 <li>Nothing dismantles items, and DIM loadouts are read-only.</li></ul>
 

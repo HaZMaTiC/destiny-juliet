@@ -27,6 +27,8 @@ import { registerPopularityTools } from './popularity-tools.js';
 import { registerDamageTools } from './damage-tools.js';
 import { registerQuestTools } from './quest-tools.js';
 import { registerBackupTools } from './backup-tools.js';
+import { registerRestoreTools } from './restore-tools.js';
+import { authedGet, authedPost } from '../api/authed.js';
 import { QuestDefs } from '../lib/quests.js';
 import { registerLeaderboardTools } from './leaderboard-tools.js';
 import { registerRaidHubTools } from './raidhub-tools.js';
@@ -68,7 +70,14 @@ export function registerAllTools(server, { bungie, manifest, oauth = null, confi
   registerInventoryTools(legacy, inventory, exportDir);
   registerPerkTools(legacy, oauth, apiKey, inventory);
   registerLoadoutTools(legacy, oauth, apiKey, inventory);
-  registerItemTools(legacy, oauth, apiKey, inventory, defs);
+  let equipItems; // restore_loadout reuses the equip_items handler to move and equip gear
+  const captureEquip = {
+    tool(name, description, schema, handler) {
+      if (name === 'equip_items') equipItems = handler;
+      legacy.tool(name, description, schema, handler);
+    },
+  };
+  registerItemTools(captureEquip, oauth, apiKey, inventory, defs);
   registerArmorTools(legacy, oauth, apiKey, inventory, defs, sockets, exportDir);
   registerSocketTools(legacy, oauth, apiKey, inventory, defs, sockets);
   registerArmorSetTools(legacy, apiKey, defs, cache);
@@ -85,6 +94,15 @@ export function registerAllTools(server, { bungie, manifest, oauth = null, confi
   registerOptimizerTools(legacy, inventory, defs);
   registerQuestTools(server, inventory, new QuestDefs(apiKey, cache), config.questDir ?? path.join(config.home, 'quests'));
   registerBackupTools(server, inventory, defs, config.backupDir ?? path.join(config.home, 'backups'));
+  registerRestoreTools(server, {
+    inventory,
+    defs,
+    sockets,
+    backupDir: config.backupDir ?? path.join(config.home, 'backups'),
+    equip: (args) => equipItems(args),
+    get: (url) => authedGet(oauth, apiKey, url),
+    post: (url, body) => authedPost(oauth, apiKey, url, body),
+  });
   registerSweepTools(server, oauth, apiKey, inventory, defs, sockets, path.join(config.home, 'sweep'), exportDir || path.join(config.home, 'exports'));
   registerPopularityTools(server, oauth, apiKey, defs, path.join(config.home, 'popularity'), exportDir || path.join(config.home, 'exports'));
   // Warm the wish list in the background. The tool loads it on demand if this fails.
