@@ -132,8 +132,9 @@ export function registerSweepTools(server, oauth, apiKey, inventory, defs, socke
         fs.writeFileSync(stateFile, JSON.stringify(old));
         return text(`Restored: ${Object.entries(old.originals).map(([c, o]) => `${c} ${o.mod}`).join(', ')}.`);
       }
-      if (!characters?.length) return text('Ask the player which characters to check (hunter, titan, warlock), then pass them as characters.', true);
-      const chars = CHARACTERS.filter((c) => characters.includes(c) && game.ghosts[c]);
+      const wanted = String(characters ?? '').toLowerCase();
+      if (!/hunter|titan|warlock/.test(wanted)) return text('Ask the player which characters to check (hunter, titan, warlock), then pass them as characters.', true);
+      const chars = CHARACTERS.filter((c) => wanted.includes(c) && game.ghosts[c]);
       if (!chars.length) return text('No equipped Ghost with Armorer mods was found on those characters.', true);
       // An unfinished run keeps its originals: the Ghosts may still hold a test mod.
       const dirty = Boolean(old && (old.restoreFailed?.length || old.status === 'running'));

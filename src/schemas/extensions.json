@@ -210,16 +210,8 @@
           "description": "Sweep even if stock is unchanged, or ignore an unfinished run"
         },
         "characters": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "hunter",
-              "titan",
-              "warlock"
-            ]
-          },
-          "description": "Required to start: the characters the player chose"
+          "type": "string",
+          "description": "Required to start: the characters the player chose, comma separated (hunter, titan, warlock)"
         }
       },
       "additionalProperties": false
